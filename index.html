@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FB Group CRM — Auto Sync Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg-primary:#0a0b0f;--bg-secondary:#111318;--bg-card:#161820;
+  --bg-glass:rgba(22,24,32,0.9);--bg-modal:#13151c;
+  --border:rgba(255,255,255,0.07);--border-accent:rgba(99,102,241,0.35);
+  --text-primary:#f0f1f8;--text-secondary:#8b8fa8;--text-muted:#555870;
+  --accent:#6366f1;--accent-light:#818cf8;--accent-glow:rgba(99,102,241,0.2);
+  --green:#10b981;--green-glow:rgba(16,185,129,0.15);
+  --yellow:#f59e0b;--red:#ef4444;--purple:#a855f7;--blue:#3b82f6;--cyan:#06b6d4;
+  --sidebar-w:260px;--radius:14px;--radius-sm:8px;--shadow:0 8px 32px rgba(0,0,0,0.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px;scroll-behavior:smooth}
+body{font-family:'Sora',sans-serif;background:var(--bg-primary);color:var(--text-primary);
+  display:flex;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 80% 60% at 10% 0%,rgba(99,102,241,0.07) 0%,transparent 60%),
+             radial-gradient(ellipse 60% 50% at 90% 100%,rgba(16,185,129,0.05) 0%,transparent 60%)}
+
+/* ── SIDEBAR ── */
+.sidebar{width:var(--sidebar-w);background:var(--bg-secondary);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100}
+.logo-wrap{padding:22px 18px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.logo-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--accent),var(--purple));
+  border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;
+  box-shadow:0 4px 16px rgba(99,102,241,0.35)}
+.logo-text strong{font-size:13px;font-weight:700;display:block}
+.logo-text span{font-size:10px;color:var(--text-muted);font-family:'JetBrains Mono',monospace}
+.sidebar-nav{flex:1;padding:10px 0;overflow-y:auto}
+.nav-sec{padding:8px 16px 4px;font-size:10px;font-weight:600;letter-spacing:1.5px;
+  color:var(--text-muted);text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 16px;margin:2px 8px;
+  border-radius:var(--radius-sm);cursor:pointer;color:var(--text-secondary);
+  font-size:13px;font-weight:500;transition:all 0.2s;position:relative}
+.nav-item:hover{background:rgba(255,255,255,0.05);color:var(--text-primary)}
+.nav-item.active{background:var(--accent-glow);color:var(--accent-light)}
+.nav-item.active::before{content:'';position:absolute;left:-8px;top:50%;transform:translateY(-50%);
+  width:3px;height:20px;background:var(--accent);border-radius:0 3px 3px 0}
+.nav-badge{margin-left:auto;background:var(--accent);color:#fff;font-size:10px;font-weight:700;
+  padding:2px 7px;border-radius:20px;font-family:'JetBrains Mono',monospace}
+.sidebar-foot{padding:14px;border-top:1px solid var(--border)}
+
+/* ── WS STATUS BAR ── */
+.ws-bar{padding:10px 14px;margin:0 8px 8px;border-radius:var(--radius-sm);
+  font-size:11px;display:flex;align-items:center;gap:8px;transition:all 0.3s}
+.ws-bar.connected{background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.2);color:var(--green)}
+.ws-bar.connecting{background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2);color:var(--yellow)}
+.ws-bar.disconnected{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.15);color:var(--red)}
+.ws-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.ws-bar.connected .ws-dot{background:var(--green);animation:blink 2s infinite}
+.ws-bar.connecting .ws-dot{background:var(--yellow);animation:blink 0.5s infinite}
+.ws-bar.disconnected .ws-dot{background:var(--red)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* ── SYNC PROGRESS ── */
+.sync-progress{display:none;padding:10px 14px;margin:0 8px 8px;border-radius:var(--radius-sm);
+  background:rgba(99,102,241,0.1);border:1px solid var(--border-accent)}
+.sync-progress.show{display:block}
+.sync-progress-label{font-size:11px;color:var(--accent-light);margin-bottom:6px;
+  display:flex;justify-content:space-between}
+.sync-bar-bg{height:4px;background:rgba(255,255,255,0.07);border-radius:2px;overflow:hidden}
+.sync-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--purple));
+  border-radius:2px;transition:width 0.4s ease;width:0%}
+
+/* ── NEXT SYNC COUNTDOWN ── */
+.next-sync{padding:8px 14px;margin:0 8px 4px;border-radius:var(--radius-sm);
+  background:rgba(255,255,255,0.03);border:1px solid var(--border);
+  font-size:11px;color:var(--text-muted);display:flex;align-items:center;gap:6px}
+.next-sync b{color:var(--text-secondary);font-family:'JetBrains Mono',monospace}
+
+/* ── MAIN ── */
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;
+  min-height:100vh;position:relative;z-index:1}
+.topbar{background:var(--bg-glass);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);padding:14px 26px;
+  display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:50}
+.page-title{font-size:16px;font-weight:700;flex:1}
+.page-title span{color:var(--text-muted);font-weight:400;font-size:12px;margin-left:8px}
+.topbar-right{display:flex;align-items:center;gap:8px}
+
+/* ── BUTTONS ── */
+.btn{padding:8px 15px;border-radius:var(--radius-sm);font-family:'Sora',sans-serif;
+  font-size:12px;font-weight:600;cursor:pointer;border:none;
+  transition:all 0.2s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-light);transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:var(--text-secondary);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent-light)}
+.btn-green{background:var(--green);color:#fff}.btn-green:hover{opacity:.85}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{opacity:.85}
+.btn-yellow{background:var(--yellow);color:#000}.btn-yellow:hover{opacity:.85}
+.btn-sm{padding:5px 11px;font-size:11px}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
+
+/* ── PAGE ── */
+.page{display:none;padding:26px;animation:fadeIn .3s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── STATS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:22px}
+.stat-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:18px;position:relative;overflow:hidden;transition:transform .2s,border-color .2s}
+.stat-card:hover{transform:translateY(-2px);border-color:var(--border-accent)}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.5}
+.stat-card.updated{animation:statFlash .6s ease}
+@keyframes statFlash{0%,100%{border-color:var(--border)}50%{border-color:var(--green)}}
+.stat-icon{width:38px;height:38px;border-radius:var(--radius-sm);
+  display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:10px}
+.stat-lbl-bn{font-size:12px;color:var(--text-secondary);display:block;margin-bottom:2px}
+.stat-lbl{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+.stat-val{font-size:24px;font-weight:800;font-family:'JetBrains Mono',monospace;line-height:1}
+.stat-change{font-size:11px;margin-top:7px;display:flex;align-items:center;gap:4px}
+.pos{color:var(--green)}.neg{color:var(--red)}.neu{color:var(--text-muted)}
+
+/* ── CHARTS ── */
+.charts-grid{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:22px}
+.chart-card{background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:18px}
+.chart-full{grid-column:1/-1}
+.chart-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.chart-title{font-size:13px;font-weight:600}
+.chart-sub{font-size:11px;color:var(--text-muted);margin-top:2px}
+.chart-wrap{position:relative;height:210px}
+
+/* ── TABLE ── */
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sec-title{font-size:15px;font-weight:700}
+.sec-sub{font-size:11px;color:var(--text-muted);margin-top:2px}
+.tbl-wrap{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+table{width:100%;border-collapse:collapse}
+thead th{padding:10px 14px;text-align:left;font-size:10px;font-weight:600;
+  letter-spacing:.8px;color:var(--text-muted);text-transform:uppercase;
+  background:rgba(255,255,255,0.02);border-bottom:1px solid var(--border)}
+tbody tr{border-bottom:1px solid rgba(255,255,255,0.04);transition:background .15s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:rgba(255,255,255,0.03)}
+td{padding:11px 14px;font-size:13px;vertical-align:middle}
+.grp-cell{display:flex;align-items:center;gap:10px}
+.grp-av{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;
+  justify-content:center;font-size:14px;flex-shrink:0;color:#fff}
+.grp-av.syncing{animation:spin 1.5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.grp-info strong{display:block;font-size:13px;font-weight:600}
+.grp-info small{font-size:10px;color:var(--text-muted);font-family:'JetBrains Mono',monospace}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;
+  border-radius:20px;font-size:10px;font-weight:600}
+.bg{background:var(--green-glow);color:var(--green);border:1px solid rgba(16,185,129,.2)}
+.by{background:rgba(245,158,11,.1);color:var(--yellow);border:1px solid rgba(245,158,11,.2)}
+.br{background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.15)}
+.ba{background:var(--accent-glow);color:var(--accent-light);border:1px solid var(--border-accent)}
+.bm{background:rgba(168,85,247,.1);color:var(--purple);border:1px solid rgba(168,85,247,.2)}
+.mono{font-family:'JetBrains Mono',monospace}
+.row-act{display:flex;gap:5px}
+
+/* ── SYNC STATUS ── */
+.sync-status{display:inline-flex;align-items:center;gap:5px;font-size:10px;padding:3px 8px;
+  border-radius:20px;font-weight:600}
+.ss-ok{background:rgba(16,185,129,.1);color:var(--green);border:1px solid rgba(16,185,129,.2)}
+.ss-error{background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.15)}
+.ss-syncing{background:rgba(99,102,241,.1);color:var(--accent-light);border:1px solid var(--border-accent)}
+.ss-pending{background:rgba(245,158,11,.1);color:var(--yellow);border:1px solid rgba(245,158,11,.2)}
+.ss-disabled{background:rgba(255,255,255,.05);color:var(--text-muted);border:1px solid var(--border)}
+
+/* ── MODAL ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);
+  backdrop-filter:blur(6px);z-index:1000;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--bg-modal);border:1px solid var(--border-accent);border-radius:18px;
+  padding:26px;width:520px;max-width:calc(100vw - 32px);max-height:90vh;overflow-y:auto;
+  box-shadow:var(--shadow),0 0 60px rgba(99,102,241,.1);animation:mIn .25s ease}
+@keyframes mIn{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.modal-title{font-size:16px;font-weight:700}
+.modal-x{background:none;border:none;color:var(--text-muted);font-size:20px;cursor:pointer;
+  padding:4px;border-radius:6px;transition:color .2s}
+.modal-x:hover{color:var(--text-primary)}
+.fg{margin-bottom:14px}
+.fl{display:block;font-size:11px;font-weight:600;color:var(--text-secondary);margin-bottom:5px}
+.fl span{color:var(--text-muted);font-weight:400;margin-left:3px}
+.fi{width:100%;padding:9px 13px;background:rgba(255,255,255,.05);
+  border:1px solid var(--border);border-radius:var(--radius-sm);
+  color:var(--text-primary);font-family:'Sora',sans-serif;font-size:13px;
+  outline:none;transition:border-color .2s}
+.fi:focus{border-color:var(--accent)}
+.fi::placeholder{color:var(--text-muted)}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fh{font-size:10px;color:var(--text-muted);margin-top:3px}
+.modal-foot{display:flex;gap:10px;margin-top:20px;justify-content:flex-end}
+
+/* ── TOAST ── */
+.toast-box{position:fixed;bottom:22px;right:22px;z-index:9999;
+  display:flex;flex-direction:column;gap:7px}
+.toast{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:11px 14px;display:flex;align-items:flex-start;gap:9px;
+  min-width:280px;max-width:400px;box-shadow:var(--shadow);animation:tIn .3s ease;
+  border-left:3px solid var(--green)}
+.toast.err{border-left-color:var(--red)}
+.toast.warn{border-left-color:var(--yellow)}
+.toast.info{border-left-color:var(--accent)}
+@keyframes tIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+.t-icon{font-size:17px;flex-shrink:0;margin-top:1px}
+.t-body{flex:1}.t-title{font-size:12px;font-weight:600;margin-bottom:2px}
+.t-msg{font-size:11px;color:var(--text-secondary)}
+.t-x{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:15px;padding:0}
+
+/* ── SETTINGS ── */
+.set-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.set-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:22px}
+.set-title{font-size:13px;font-weight:700;margin-bottom:5px;display:flex;align-items:center;gap:7px}
+.set-desc{font-size:11px;color:var(--text-muted);margin-bottom:14px;line-height:1.6}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.toggle-lbl{font-size:13px;color:var(--text-secondary)}
+.toggle{position:relative;width:44px;height:24px;cursor:pointer}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-track{position:absolute;inset:0;background:rgba(255,255,255,.1);
+  border-radius:24px;transition:.3s;border:1px solid var(--border)}
+.toggle input:checked+.toggle-track{background:var(--accent);border-color:var(--accent)}
+.toggle-thumb{position:absolute;height:18px;width:18px;left:3px;bottom:3px;
+  background:#fff;border-radius:50%;transition:.3s}
+.toggle input:checked~.toggle-thumb{transform:translateX(20px)}
+.interval-row{display:flex;align-items:center;gap:10px;margin-top:10px}
+.interval-row .fi{flex:1}
+.interval-row span{font-size:12px;color:var(--text-muted);white-space:nowrap}
+
+/* ── LIVE FLASH ── */
+.flash{animation:flashGreen .8s ease}
+@keyframes flashGreen{0%,100%{background:transparent}40%{background:rgba(16,185,129,.15)}}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:3px}
+
+/* ── LOG PAGE ── */
+.log-item{display:flex;align-items:center;justify-content:space-between;
+  padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.log-item:last-child{border-bottom:none}
+.log-name{font-size:13px;font-weight:600}
+.log-meta{font-size:11px;color:var(--text-muted);font-family:'JetBrains Mono',monospace;margin-top:2px}
+.log-right{text-align:right}
+.log-mem{font-size:14px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.log-diff{font-size:11px;margin-top:2px}
+
+@media(max-width:1100px){
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .charts-grid{grid-template-columns:1fr}
+  .set-grid{grid-template-columns:1fr}
+}
+
+/* ── CUSTOM CONFIRM MODAL ── */
+.confirm-modal{background:var(--bg-modal);border:1px solid var(--border-accent);border-radius:16px;
+  padding:28px;width:380px;max-width:calc(100vw - 32px);text-align:center;
+  box-shadow:var(--shadow),0 0 60px rgba(99,102,241,.1);animation:mIn .25s ease}
+.confirm-icon{font-size:38px;margin-bottom:14px}
+.confirm-title{font-size:16px;font-weight:700;margin-bottom:8px}
+.confirm-msg{font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:22px}
+.confirm-btns{display:flex;gap:10px;justify-content:center}
+
+/* ── FILTER BAR ── */
+.filter-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.filter-select{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);
+  color:var(--text-primary);font-family:'Sora',sans-serif;font-size:12px;
+  padding:7px 10px;outline:none;cursor:pointer}
+.filter-select:focus{border-color:var(--accent)}
+
+/* ── SORTABLE HEADERS ── */
+.sortable{cursor:pointer;user-select:none;white-space:nowrap}
+.sortable:hover{color:var(--accent-light)}
+.sort-arrow{margin-left:4px;font-size:9px;opacity:0.5}
+.sort-arrow.active{opacity:1;color:var(--accent-light)}
+
+/* ── GROUP NAME LINK ── */
+.grp-link{color:inherit;text-decoration:none;display:block}
+.grp-link:hover strong{color:var(--accent-light)}
+
+/* ── ERROR TOOLTIP ── */
+.err-tooltip{position:relative;display:inline-flex;align-items:center;gap:4px;cursor:help}
+.err-tooltip .tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);
+  background:#1e1f2b;border:1px solid var(--red);color:var(--text-primary);font-size:11px;
+  padding:7px 10px;border-radius:8px;white-space:nowrap;max-width:280px;white-space:normal;
+  pointer-events:none;opacity:0;transition:opacity .2s;z-index:500;line-height:1.5}
+.err-tooltip:hover .tip{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo-wrap">
+    <div class="logo-icon">📊</div>
+    <div class="logo-text">
+      <strong>FB Group CRM</strong>
+      <span>Auto Sync v2.5</span>
+    </div>
+  </div>
+
+  <!-- WS Connection Status -->
+  <div style="padding:10px 8px 4px">
+    <div class="ws-bar connecting" id="wsBar">
+      <div class="ws-dot"></div>
+      <span id="wsText">সংযোগ হচ্ছে...</span>
+    </div>
+    <!-- Sync Progress -->
+    <div class="sync-progress" id="syncProgress">
+      <div class="sync-progress-label">
+        <span>🔄 সিঙ্ক চলছে...</span>
+        <span id="syncProgressText">0/0</span>
+      </div>
+      <div class="sync-bar-bg"><div class="sync-bar-fill" id="syncBarFill"></div></div>
+    </div>
+    <!-- Next sync countdown -->
+    <div class="next-sync" id="nextSyncBar">
+      ⏰ পরবর্তী সিঙ্ক: <b id="nextSyncTime">—</b>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-sec">প্রধান</div>
+    <div class="nav-item active" data-page="dashboard">
+      <span>🏠</span> ড্যাশবোর্ড
+    </div>
+    <div class="nav-item" data-page="groups">
+      <span>👥</span> গ্রুপ লিস্ট
+      <span class="nav-badge" id="sidebarCount">0</span>
+    </div>
+    <div class="nav-item" data-page="log">
+      <span>📋</span> সিঙ্ক লগ
+    </div>
+    <div class="nav-sec">কনফিগ</div>
+    <div class="nav-item" data-page="settings">
+      <span>⚙️</span> সেটিংস
+    </div>
+  </nav>
+
+  <div class="sidebar-foot">
+    <button class="btn btn-green" style="width:100%;margin-bottom:8px" id="syncAllBtn" onclick="syncAll()">
+      🔄 এখনই সব সিঙ্ক করুন
+    </button>
+    <button class="btn btn-primary" style="width:100%" onclick="openModal('addModal')">
+      ＋ নতুন গ্রুপ
+    </button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <header class="topbar">
+    <div class="page-title" id="pageTitle">
+      ড্যাশবোর্ড <span id="pageSub">রিয়েল-টাইম আপডেট</span>
+    </div>
+    <div class="topbar-right">
+      <div style="font-size:11px;color:var(--text-muted);font-family:'JetBrains Mono',monospace" id="lastUpdateTime">—</div>
+      <button class="btn btn-ghost btn-sm" onclick="syncAll()" id="topSyncBtn">🔄 সিঙ্ক</button>
+      <button class="btn btn-primary btn-sm" onclick="openModal('addModal')">＋ গ্রুপ</button>
+    </div>
+  </header>
+
+  <!-- ══ DASHBOARD ══ -->
+  <div class="page active" id="page-dashboard">
+    <!-- Stats Grid (5 columns) -->
+    <div class="stats-grid">
+      <div class="stat-card" id="sc-members">
+        <div class="stat-icon" style="background:rgba(99,102,241,.15)">👥</div>
+        <span class="stat-lbl-bn">মোট মেম্বার</span>
+        <div class="stat-lbl">TOTAL MEMBERS</div>
+        <div class="stat-val mono" id="st-members">—</div>
+        <div class="stat-change" id="st-members-ch"><span class="neu">লোড হচ্ছে...</span></div>
+      </div>
+      <div class="stat-card" id="sc-today">
+        <div class="stat-icon" style="background:rgba(16,185,129,.15)">🚀</div>
+        <span class="stat-lbl-bn">আজকে জয়েন</span>
+        <div class="stat-lbl">JOINED TODAY</div>
+        <div class="stat-val mono" id="st-today">—</div>
+        <div class="stat-change" id="st-today-ch"><span class="neu">—</span></div>
+      </div>
+      <div class="stat-card" id="sc-weekly">
+        <div class="stat-icon" style="background:rgba(245,158,11,.15)">📈</div>
+        <span class="stat-lbl-bn">সাপ্তাহিক বৃদ্ধি</span>
+        <div class="stat-lbl">WEEKLY GROWTH</div>
+        <div class="stat-val mono" id="st-weekly">—</div>
+        <div class="stat-change" id="st-weekly-ch"><span class="neu">গত ৭ দিন</span></div>
+      </div>
+      <div class="stat-card" id="sc-monthly">
+        <div class="stat-icon" style="background:rgba(6,182,212,.15)">📅</div>
+        <span class="stat-lbl-bn">মাসিক বৃদ্ধি</span>
+        <div class="stat-lbl">MONTHLY GROWTH</div>
+        <div class="stat-val mono" id="st-monthly">—</div>
+        <div class="stat-change" id="st-monthly-ch"><span class="neu">গত ৩০ দিন</span></div>
+      </div>
+      <div class="stat-card" id="sc-groups">
+        <div class="stat-icon" style="background:rgba(168,85,247,.15)">📂</div>
+        <span class="stat-lbl-bn">মোট গ্রুপ</span>
+        <div class="stat-lbl">ACTIVE GROUPS</div>
+        <div class="stat-val mono" id="st-groups">—</div>
+        <div class="stat-change" id="st-groups-ch"><span class="neu">ট্র্যাকিং চলছে</span></div>
+      </div>
+    </div>
+
+    <!-- Leading & Lagging Groups Widget -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px">
+      <div class="stat-card" style="border-left: 4px solid var(--green)">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div>
+            <span class="stat-lbl-bn" style="color:var(--green);font-weight:700">🏆 এগিয়ে থাকা গ্রুপ (Leading)</span>
+            <span class="stat-lbl">Most growth this month</span>
+          </div>
+          <div style="font-size:20px">🚀</div>
+        </div>
+        <div id="leading-group-name" style="font-size:15px;font-weight:700;margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</div>
+        <div id="leading-group-val" class="mono pos" style="font-size:16px;font-weight:800;margin-top:4px">—</div>
+      </div>
+      <div class="stat-card" style="border-left: 4px solid var(--red)">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div>
+            <span class="stat-lbl-bn" style="color:var(--red);font-weight:700">📉 পিছিয়ে থাকা গ্রুপ (Lagging)</span>
+            <span class="stat-lbl">Least growth this month</span>
+          </div>
+          <div style="font-size:20px">⚠️</div>
+        </div>
+        <div id="lagging-group-name" style="font-size:15px;font-weight:700;margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</div>
+        <div id="lagging-group-val" class="mono neg" style="font-size:16px;font-weight:800;margin-top:4px">—</div>
+      </div>
+    </div>
+
+    <!-- Charts Grid -->
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-head">
+          <div><div class="chart-title">📈 গত ৭ দিনের বৃদ্ধি</div><div class="chart-sub">সব গ্রুপ মিলিয়ে</div></div>
+          <button class="btn btn-ghost btn-sm" id="chartToggleBtn" onclick="toggleChartMode()" title="মোট মেম্বার / প্রতিদিন নতুন">📊 মোট</button>
+        </div>
+        <div class="chart-wrap"><canvas id="growthChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-head">
+          <div><div class="chart-title">🍩 ক্যাটাগরি</div><div class="chart-sub">ধরন অনুযায়ী</div></div>
+        </div>
+        <div class="chart-wrap"><canvas id="catChart"></canvas></div>
+      </div>
+      <div class="chart-card chart-full">
+        <div class="chart-head">
+          <div><div class="chart-title">🏆 শীর্ষ গ্রুপ তুলনা</div><div class="chart-sub">মেম্বার সংখ্যা অনুযায়ী</div></div>
+        </div>
+        <div class="chart-wrap"><canvas id="topChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="sec-head">
+      <div><div class="sec-title">🌟 গ্রুপ সারসংক্ষেপ</div><div class="sec-sub">সর্বশেষ আপডেট</div></div>
+      <button class="btn btn-ghost btn-sm" onclick="showPage('groups')">সব দেখুন →</button>
+    </div>
+    <div class="tbl-wrap">
+      <table><thead><tr>
+        <th>গ্রুপ</th><th>মেম্বার</th><th>আজকে</th><th>সাপ্তাহিক</th><th>মাসিক</th><th>স্ট্যাটাস</th><th>সিঙ্ক</th>
+      </tr></thead>
+      <tbody id="dashTbody"></tbody></table>
+    </div>
+  </div>
+
+  <!-- ══ GROUPS ══ -->
+  <div class="page" id="page-groups">
+    <div class="sec-head">
+      <div><div class="sec-title">👥 গ্রুপ ম্যানেজমেন্ট</div><div class="sec-sub">সব গ্রুপ পরিচালনা করুন</div></div>
+      <div class="filter-bar">
+        <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);
+          padding:7px 12px;display:flex;align-items:center;gap:7px">
+          <span style="color:var(--text-muted)">🔍</span>
+          <input type="text" id="grpSearch" placeholder="খুঁজুন..." oninput="renderGroupsTable()"
+            style="background:none;border:none;outline:none;color:var(--text-primary);
+            font-family:'Sora',sans-serif;font-size:13px;width:160px">
+        </div>
+        <select class="filter-select" id="catFilter" onchange="renderGroupsTable()">
+          <option value="">সব ক্যাটাগরি</option>
+          <option value="General">📌 সাধারণ</option>
+          <option value="Tech">💻 প্রযুক্তি</option>
+          <option value="F-Commerce">🛍️ এফ-কমার্স</option>
+          <option value="Buy-Sell">💱 কেনাবেচা</option>
+          <option value="Education">📚 শিক্ষা</option>
+          <option value="Business">💼 ব্যবসা</option>
+          <option value="Entertainment">🎭 বিনোদন</option>
+          <option value="Community">🏘️ কমিউনিটি</option>
+        </select>
+        <select class="filter-select" id="countryFilter" onchange="updateRegions('countryFilter', 'regionFilter'); renderGroupsTable()">
+          <option value="">সব দেশ</option>
+          <option value="Global">Global / বিশ্ব</option>
+          <option value="Bangladesh">বাংলাদেশ</option>
+        </select>
+        <select class="filter-select" id="regionFilter" onchange="renderGroupsTable()" disabled>
+          <option value="">সব অঞ্চল</option>
+        </select>
+        <select class="filter-select" id="statusFilter" onchange="renderGroupsTable()">
+          <option value="">সব স্ট্যাটাস</option>
+          <option value="ok">✅ সিঙ্ক হয়েছে</option>
+          <option value="error">❌ ত্রুটি</option>
+          <option value="pending">⏳ অপেক্ষায়</option>
+        </select>
+        <button class="btn btn-ghost btn-sm" onclick="exportCSV()" title="সব গ্রুপের ডাটা CSV-তে ডাউনলোড করুন">📥 CSV</button>
+        <button class="btn btn-ghost btn-sm" onclick="syncAll()">🔄 সব সিঙ্ক</button>
+        <button class="btn btn-primary btn-sm" onclick="openModal('addModal')">＋ যোগ করুন</button>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table><thead><tr>
+        <th class="sortable" onclick="setSort('name')">গ্রুপ <span class="sort-arrow" id="sort-name">↕</span></th>
+        <th>ক্যাটাগরি</th>
+        <th class="sortable" onclick="setSort('members')">মেম্বার <span class="sort-arrow" id="sort-members">↕</span></th>
+        <th>আজকে</th>
+        <th class="sortable" onclick="setSort('weekly')">সাপ্তাহিক <span class="sort-arrow" id="sort-weekly">↕</span></th>
+        <th class="sortable" onclick="setSort('monthly')">মাসিক <span class="sort-arrow" id="sort-monthly">↕</span></th>
+        <th>স্ট্যাটাস</th><th>সিঙ্ক অবস্থা</th><th>অ্যাকশন</th>
+      </tr></thead>
+      <tbody id="grpTbody"></tbody></table>
+    </div>
+  </div>
+
+  <!-- ══ SYNC LOG ══ -->
+  <div class="page" id="page-log">
+    <div class="sec-head">
+      <div><div class="sec-title">📋 সিঙ্ক লগ</div><div class="sec-sub">সর্বশেষ ১০০টি সিঙ্ক রেকর্ড</div></div>
+      <button class="btn btn-ghost btn-sm" onclick="loadSyncLog()">🔁 রিফ্রেশ</button>
+    </div>
+    <div class="set-card">
+      <div id="logContent"><div style="text-align:center;padding:40px;color:var(--text-muted)">লোড হচ্ছে...</div></div>
+    </div>
+  </div>
+
+  <!-- ══ SETTINGS ══ -->
+  <div class="page" id="page-settings">
+    <div class="sec-head">
+      <div><div class="sec-title">⚙️ সেটিংস</div><div class="sec-sub">Auto Sync কনফিগারেশন</div></div>
+    </div>
+    <div class="set-grid">
+      <!-- Auto Sync Config -->
+      <div class="set-card">
+        <div class="set-title">⏰ Auto Sync সেটিংস</div>
+        <div class="set-desc">কত মিনিট পরপর Facebook থেকে ডাটা আপডেট হবে</div>
+        <div class="toggle-row">
+          <span class="toggle-lbl">Auto Sync চালু রাখুন</span>
+          <label class="toggle">
+            <input type="checkbox" id="autoSyncToggle" onchange="saveSettings()">
+            <div class="toggle-track"></div>
+            <div class="toggle-thumb"></div>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-lbl">Headless Mode <small style="color:var(--text-muted)">(দ্রুত)</small></span>
+          <label class="toggle">
+            <input type="checkbox" id="headlessToggle" onchange="saveSettings()">
+            <div class="toggle-track"></div>
+            <div class="toggle-thumb"></div>
+          </label>
+        </div>
+        <div class="interval-row">
+          <input class="fi" type="number" id="intervalInput" min="5" max="1440" placeholder="30">
+          <span>মিনিট পরপর sync</span>
+        </div>
+        <div style="margin-top:12px">
+          <button class="btn btn-primary" style="width:100%" onclick="saveSettings()">✅ সেটিংস সেভ করুন</button>
+        </div>
+      </div>
+
+      <!-- Puppeteer Info -->
+      <div class="set-card">
+        <div class="set-title">🤖 Puppeteer স্ট্যাটাস</div>
+        <div class="set-desc">Headless Chrome দিয়ে Facebook থেকে ডাটা সংগ্রহ হয়</div>
+        <div id="serverStatus" style="font-size:13px;line-height:2;color:var(--text-secondary)">
+          লোড হচ্ছে...
+        </div>
+      </div>
+
+      <!-- Facebook Cookies Config (NEW) -->
+      <div class="set-card" style="grid-column: 1 / -1">
+        <div class="set-title">🔑 Facebook Session Cookies (ঐচ্ছিক)</div>
+        <div class="set-desc">প্রাইভেট গ্রুপ সিঙ্ক করতে বা ফেসবুকের বট ব্লকিং এড়াতে আপনার ব্রাউজার থেকে ফেসবুকের কুকিজ কপি করে এখানে পেস্ট করুন। (document.cookie টেক্সট অথবা JSON ফরম্যাট)</div>
+        <div class="fg">
+          <textarea class="fi" id="cookiesInput" rows="3" placeholder="c_user=1000...; xs=...;" style="font-family:'JetBrains Mono',monospace;font-size:11px;min-height:70px"></textarea>
+        </div>
+        <button class="btn btn-primary" style="width:100%;margin-top:4px" onclick="saveSettings()">✅ কুকিজ সেভ করুন</button>
+      </div>
+
+      <!-- Backup -->
+      <div class="set-card">
+        <div class="set-title">📥 ব্যাকআপ ও রিস্টোর</div>
+        <div class="set-desc">সব ডাটা ডাউনলোড বা পুনরুদ্ধার করুন</div>
+        <button class="btn btn-primary" style="width:100%;margin-bottom:10px" onclick="backupData()">
+          📥 ব্যাকআপ ডাউনলোড
+        </button>
+        <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreData(this)">
+        <button class="btn btn-ghost" style="width:100%" onclick="document.getElementById('restoreFile').click()">
+          📤 ব্যাকআপ রিস্টোর
+        </button>
+      </div>
+
+      <!-- Data Stats -->
+      <div class="set-card">
+        <div class="set-title">📊 ডাটা পরিসংখ্যান</div>
+        <div class="set-desc">সার্ভার ডাটাবেসের বর্তমান অবস্থা</div>
+        <div id="dataStats" style="font-size:13px;line-height:2.2;color:var(--text-secondary)">লোড হচ্ছে...</div>
+        <button class="btn btn-red btn-sm" style="margin-top:10px" onclick="clearAll()">🗑️ সব মুছুন</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- TOAST -->
+<div class="toast-box" id="toastBox"></div>
+
+<!-- CUSTOM CONFIRM MODAL -->
+<div class="overlay" id="confirmModal">
+  <div class="confirm-modal">
+    <div class="confirm-icon" id="confirmIcon">⚠️</div>
+    <div class="confirm-title" id="confirmTitle">নিশ্চিত করুন</div>
+    <div class="confirm-msg" id="confirmMsg"></div>
+    <div class="confirm-btns">
+      <button class="btn btn-ghost" onclick="closeModal('confirmModal')" id="confirmCancelBtn">বাতিল</button>
+      <button class="btn btn-red" id="confirmOkBtn">✅ নিশ্চিত</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD GROUP MODAL -->
+<div class="overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">➕ নতুন গ্রুপ যোগ করুন</div>
+      <button class="modal-x" onclick="closeModal('addModal')">✕</button>
+    </div>
+    <div class="fg">
+      <label class="fl">Facebook Group URL <span>(গ্রুপের লিঙ্ক)</span></label>
+      <input class="fi" type="url" id="addUrl" placeholder="https://www.facebook.com/groups/..."
+        oninput="parseUrl('addUrl','addHandle','addName')">
+      <div class="fh">URL দিলে সিস্টেম স্বয়ংক্রিয়ভাবে Auto Sync চালু করবে</div>
+    </div>
+    <div class="fg">
+      <label class="fl">গ্রুপের নাম *</label>
+      <input class="fi" type="text" id="addName" placeholder="যেমন: Bangladesh Developers Community"
+        oninput="autoDetectLocation('addName', 'addCountry', 'addRegion')">
+    </div>
+    <div class="fr" style="margin-bottom:14px">
+      <div class="fg" style="margin-bottom:0">
+        <label class="fl">দেশ</label>
+        <select class="fi" id="addCountry" onchange="updateRegions('addCountry', 'addRegion')">
+          <option value="Global">Global / বিশ্ব</option>
+          <option value="Bangladesh">বাংলাদেশ</option>
+        </select>
+      </div>
+      <div class="fg" style="margin-bottom:0">
+        <label class="fl">বিভাগ / অঞ্চল</label>
+        <select class="fi" id="addRegion" disabled>
+          <option value="">সব অঞ্চল</option>
+        </select>
+      </div>
+    </div>
+    <div class="fr">
+      <div class="fg">
+        <label class="fl">ক্যাটাগরি</label>
+        <select class="fi" id="addCat">
+          <option value="General">সাধারণ</option><option value="Tech">প্রযুক্তি</option>
+          <option value="F-Commerce">এফ-কমার্স</option><option value="Buy-Sell">কেনাবেচা</option>
+          <option value="Education">শিক্ষা</option><option value="Business">ব্যবসা</option>
+          <option value="Entertainment">বিনোদন</option><option value="Community">কমিউনিটি</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label class="fl">বর্তমান মেম্বার <span>(প্রাথমিক)</span></label>
+        <input class="fi" type="number" id="addMembers" placeholder="0" min="0">
+      </div>
+    </div>
+    <div class="fg">
+      <label class="fl">Group Handle/ID <span>(auto)</span></label>
+      <input class="fi" type="text" id="addHandle" placeholder="স্বয়ংক্রিয়" style="font-family:'JetBrains Mono',monospace">
+    </div>
+    <div style="background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.2);
+      border-radius:var(--radius-sm);padding:12px;margin-top:4px;font-size:12px;color:var(--green);line-height:1.7">
+      ✅ URL দিলে server স্বয়ংক্রিয়ভাবে প্রতি <b id="addIntervalHint">30</b> মিনিটে Puppeteer দিয়ে আপডেট নেবে
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('addModal')">বাতিল</button>
+      <button class="btn btn-primary" onclick="addGroup()">✅ যোগ করুন ও Sync শুরু করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="overlay" id="editModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">✏️ গ্রুপ এডিট করুন</div>
+      <button class="modal-x" onclick="closeModal('editModal')">✕</button>
+    </div>
+    <input type="hidden" id="editId">
+    <div class="fg">
+      <label class="fl">গ্রুপের নাম</label>
+      <input class="fi" type="text" id="editName"
+        oninput="autoDetectLocation('editName', 'editCountry', 'editRegion')">
+    </div>
+    <div class="fr" style="margin-bottom:14px">
+      <div class="fg" style="margin-bottom:0">
+        <label class="fl">দেশ</label>
+        <select class="fi" id="editCountry" onchange="updateRegions('editCountry', 'editRegion')">
+          <option value="Global">Global / বিশ্ব</option>
+          <option value="Bangladesh">বাংলাদেশ</option>
+        </select>
+      </div>
+      <div class="fg" style="margin-bottom:0">
+        <label class="fl">বিভাগ / অঞ্চল</label>
+        <select class="fi" id="editRegion" disabled>
+          <option value="">সব অঞ্চল</option>
+        </select>
+      </div>
+    </div>
+    <div class="fr">
+      <div class="fg">
+        <label class="fl">ক্যাটাগরি</label>
+        <select class="fi" id="editCat">
+          <option value="General">সাধারণ</option><option value="Tech">প্রযুক্তি</option>
+          <option value="F-Commerce">এফ-কমার্স</option><option value="Buy-Sell">কেনাবেচা</option>
+          <option value="Education">শিক্ষা</option><option value="Business">ব্যবসা</option>
+          <option value="Entertainment">বিনোদন</option><option value="Community">কমিউনিটি</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label class="fl">মেম্বার সংখ্যা</label>
+        <input class="fi" type="number" id="editMembers" min="0">
+      </div>
+    </div>
+    <div class="fg">
+      <label class="fl">Facebook URL</label>
+      <input class="fi" type="text" id="editUrl">
+    </div>
+    <div class="toggle-row" style="margin-top:10px">
+      <span class="fl" style="margin:0">Auto Sync চালু রাখুন</span>
+      <label class="toggle">
+        <input type="checkbox" id="editAutoSync">
+        <div class="toggle-track"></div>
+        <div class="toggle-thumb"></div>
+      </label>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('editModal')">বাতিল</button>
+      <button class="btn btn-primary" onclick="updateGroup()">✅ আপডেট করুন</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════════════════
+const API = window.location.origin + '/api';
+const WS_URL = (window.location.protocol === 'https:' ? 'wss://' : 'ws://') + window.location.host;
+
+// ═══════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════
+let groups = [];
+let settings = {};
+let isSyncing = false;
+let charts = {};
+let chartMode = 'total';      // 'total' | 'delta'
+let ws = null;
+let wsReconnectTimer = null;
+let wsReconnectDelay = 5000;  // exponential backoff, starts at 5s
+let countdownTimer = null;
+let nextSyncDate = null;
+let sortKey = 'members';      // current sort column
+let sortAsc = false;          // sort direction
+
+const COLORS = ['#6366f1','#10b981','#f59e0b','#ef4444','#a855f7',
+                '#3b82f6','#06b6d4','#ec4899','#84cc16','#f97316'];
+const CAT_ICONS = {Tech:'💻','F-Commerce':'🛍️','Buy-Sell':'💱',Education:'📚',
+  Business:'💼',Entertainment:'🎭',News:'📰',Community:'🏘️',General:'📌'};
+const BD_REGIONS = ['ঢাকা', 'চট্টগ্রাম', 'রাজশাহী', 'খুলনা', 'বরিশাল', 'সিলেট', 'রংপুর', 'ময়মনসিংহ'];
+
+function updateRegions(cId, rId) {
+  const c = document.getElementById(cId).value;
+  const rEl = document.getElementById(rId);
+  if (!rEl) return;
+  const oldVal = rEl.value;
+  rEl.innerHTML = '<option value="">সব অঞ্চল</option>';
+  if (c === 'Bangladesh') {
+    BD_REGIONS.forEach(r => rEl.innerHTML += `<option value="${r}">${r}</option>`);
+    rEl.disabled = false;
+    if (BD_REGIONS.includes(oldVal)) rEl.value = oldVal;
+  } else {
+    rEl.disabled = true;
+  }
+}
+
+const LOCATION_KEYWORDS = {
+  'ঢাকা': ['dhaka', 'ঢাকা', 'narayanganj', 'gazipur', 'faridpur', 'tangail', 'kishoreganj', 'narsingdi', 'mirpur', 'uttara'],
+  'চট্টগ্রাম': ['chittagong', 'chatgaya', 'চট্টগ্রাম', 'ctg', 'cox', 'comilla', 'feni', 'brahmanbaria', 'noakhali'],
+  'রাজশাহী': ['rajshahi', 'রাজশাহী', 'bogra', 'pabna', 'sirajganj', 'naogaon', 'nator'],
+  'খুলনা': ['khulna', 'খুলনা', 'jessore', 'satkhira', 'kushtia', 'jhenaidah'],
+  'বরিশাল': ['barisal', 'বরিশাল', 'bhola', 'patuakhali', 'pirojpur'],
+  'সিলেট': ['sylhet', 'সিলেট', 'sunamganj', 'moulvibazar', 'habiganj'],
+  'রংপুর': ['rangpur', 'রংপুর', 'dinajpur', 'kurigram', 'gaibandha', 'thakurgaon', 'panchagarh'],
+  'ময়মনসিংহ': ['mymensingh', 'ময়মনসিংহ', 'jamalpur', 'sherpur', 'netrokona']
+};
+
+function autoDetectLocation(nameId, countryId, regionId) {
+  const name = document.getElementById(nameId).value.toLowerCase();
+  for (const [region, keywords] of Object.entries(LOCATION_KEYWORDS)) {
+    if (keywords.some(kw => name.includes(kw))) {
+      document.getElementById(countryId).value = 'Bangladesh';
+      updateRegions(countryId, regionId);
+      document.getElementById(regionId).value = region;
+      return;
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// WEBSOCKET — real-time server push
+// ═══════════════════════════════════════════════════
+function connectWS() {
+  setWsStatus('connecting');
+  try {
+    ws = new WebSocket(WS_URL);
+  } catch(e) {
+    setWsStatus('disconnected');
+    scheduleReconnect();
+    return;
+  }
+
+  ws.onopen = () => {
+    setWsStatus('connected');
+    wsReconnectDelay = 5000; // reset backoff on successful connect
+    if (wsReconnectTimer) { clearTimeout(wsReconnectTimer); wsReconnectTimer = null; }
+  };
+
+  ws.onmessage = (e) => {
+    try {
+      const msg = JSON.parse(e.data);
+      handleWsMessage(msg);
+    } catch(err) {}
+  };
+
+  ws.onerror = () => setWsStatus('disconnected');
+
+  ws.onclose = () => {
+    setWsStatus('disconnected');
+    scheduleReconnect();
+  };
+}
+
+function scheduleReconnect() {
+  if (wsReconnectTimer) return;
+  wsReconnectTimer = setTimeout(() => {
+    wsReconnectTimer = null;
+    connectWS();
+  }, wsReconnectDelay);
+  wsReconnectDelay = Math.min(wsReconnectDelay * 1.5, 30000); // max 30s backoff
+}
+
+function handleWsMessage(msg) {
+  switch(msg.type) {
+    case 'init':
+      groups = msg.groups || [];
+      settings = msg.settings || {};
+      isSyncing = msg.isSyncing || false;
+      if (msg.nextSync) { nextSyncDate = new Date(msg.nextSync); startCountdown(); }
+      refreshAll();
+      applySettings(settings);
+      break;
+
+    case 'sync_update':
+      const g = groups.find(x => x.id === msg.groupId);
+      if (g) {
+        g.members = msg.members;
+        g.syncStatus = 'ok';
+        g.lastSynced = msg.date;
+        const dateStr = msg.date.split('T')[0];
+        const ex = g.history.find(h => h.date === dateStr);
+        if (ex) ex.members = msg.members;
+        else { g.history.push({ date: dateStr, members: msg.members }); g.history.sort((a,b)=>a.date.localeCompare(b.date)); }
+      }
+      flashRow(msg.groupId);
+      refreshAll();
+      const sign = msg.diff >= 0 ? '+' : '';
+      showToast(`✅ ${esc(msg.groupName)} আপডেট!`,
+        `${msg.members.toLocaleString()} মেম্বার (${sign}${msg.diff?.toLocaleString()??'—'})`, 'success');
+      document.getElementById('lastUpdateTime').textContent =
+        new Date(msg.date).toLocaleTimeString('bn-BD',{hour:'2-digit',minute:'2-digit'}) + ' আপডেট';
+      break;
+
+    case 'group_status':
+      const gg = groups.find(x => x.id === msg.groupId);
+      if (gg) { gg.syncStatus = msg.status; if (msg.error) gg.lastSyncError = msg.error; }
+      updateRowStatus(msg.groupId, msg.status);
+      break;
+
+    case 'sync_start':
+      isSyncing = true;
+      showSyncProgress(0, msg.total);
+      document.getElementById('syncAllBtn').disabled = true;
+      document.getElementById('topSyncBtn').disabled = true;
+      break;
+
+    case 'sync_progress':
+      showSyncProgress(msg.done, msg.total);
+      break;
+
+    case 'sync_done':
+      isSyncing = false;
+      hideSyncProgress();
+      document.getElementById('syncAllBtn').disabled = false;
+      document.getElementById('topSyncBtn').disabled = false;
+      showToast('✅ Sync সম্পন্ন!', `${msg.total}টি গ্রুপ আপডেট হয়েছে।`, 'success');
+      renderCharts();
+      const mins = settings.syncIntervalMinutes || 30;
+      nextSyncDate = new Date(Date.now() + mins * 60000);
+      startCountdown();
+      break;
+
+    case 'group_added':
+      if (!groups.find(x => x.id === msg.group.id)) groups.push(msg.group);
+      refreshAll();
+      break;
+
+    case 'group_updated':
+      const idx = groups.findIndex(x => x.id === msg.group.id);
+      if (idx !== -1) groups[idx] = msg.group;
+      refreshAll();
+      break;
+
+    case 'group_deleted':
+      groups = groups.filter(x => x.id !== msg.groupId);
+      refreshAll();
+      break;
+
+    case 'full_restore':
+      showToast('📤 রিস্টোর সফল!', `${msg.groupCount}টি গ্রুপ পুনরুদ্ধার হয়েছে।`);
+      setTimeout(() => window.location.reload(), 1500);
+      break;
+
+    case 'settings_updated':
+      settings = msg.settings;
+      applySettings(settings);
+      break;
+  }
+}
+
+function setWsStatus(status) {
+  const bar = document.getElementById('wsBar');
+  const txt = document.getElementById('wsText');
+  bar.className = `ws-bar ${status}`;
+  const labels = { connected:'সার্ভার সংযুক্ত ✓', connecting:'সংযোগ হচ্ছে...', disconnected:'সার্ভার বিচ্ছিন্ন ✗' };
+  txt.textContent = labels[status] || status;
+}
+
+// ═══════════════════════════════════════════════════
+// COUNTDOWN TIMER
+// ═══════════════════════════════════════════════════
+function startCountdown() {
+  if (countdownTimer) clearInterval(countdownTimer);
+  countdownTimer = setInterval(updateCountdown, 1000);
+  updateCountdown();
+}
+
+function updateCountdown() {
+  if (!nextSyncDate || !settings.autoSyncEnabled) {
+    document.getElementById('nextSyncTime').textContent = 'বন্ধ';
+    return;
+  }
+  const diff = Math.max(0, Math.floor((nextSyncDate - Date.now()) / 1000));
+  const m = Math.floor(diff / 60);
+  const s = diff % 60;
+  document.getElementById('nextSyncTime').textContent = `${m}মি ${String(s).padStart(2,'0')}সে`;
+}
+
+// ═══════════════════════════════════════════════════
+// SYNC PROGRESS UI
+// ═══════════════════════════════════════════════════
+function showSyncProgress(done, total) {
+  const el = document.getElementById('syncProgress');
+  el.classList.add('show');
+  document.getElementById('syncProgressText').textContent = `${done}/${total}`;
+  const pct = total > 0 ? (done / total * 100) : 0;
+  document.getElementById('syncBarFill').style.width = pct + '%';
+}
+
+function hideSyncProgress() {
+  document.getElementById('syncProgress').classList.remove('show');
+}
+
+// ═══════════════════════════════════════════════════
+// CALCULATIONS
+// ═══════════════════════════════════════════════════
+function today() { return new Date().toISOString().split('T')[0]; }
+function daysAgo(n) {
+  const d = new Date(); d.setDate(d.getDate() - n);
+  return d.toISOString().split('T')[0];
+}
+
+// Returns member count on or before 'date', or null if no history available.
+// History is assumed to be pre-sorted (server keeps it sorted); we just reverse-search.
+function getMembersOn(g, date) {
+  if (!g.history || g.history.length === 0) return null;
+  // history is sorted ascending by date from server
+  for (let i = g.history.length - 1; i >= 0; i--) {
+    if (g.history[i].date <= date) return g.history[i].members;
+  }
+  return null; // no data before this date
+}
+
+// Returns today's new joins vs yesterday, or null if comparison not possible.
+function getTodayJoins(g) {
+  const t = g.history.find(h => h.date === today());
+  if (!t) return null; // no sync today yet
+  const y = g.history.find(h => h.date === daysAgo(1));
+  if (y) return t.members - y.members;
+  // If we have a previous entry (just not yesterday), use it
+  const sorted = [...g.history].sort((a,b) => a.date.localeCompare(b.date));
+  if (sorted.length >= 2) {
+    const prev = sorted[sorted.length - 2];
+    if (prev.date !== today()) return t.members - prev.members;
+  }
+  return null; // only one data point — cannot calculate
+}
+
+// Returns weekly growth, or null if not enough history.
+function getWeeklyJoins(g) {
+  const past = getMembersOn(g, daysAgo(7));
+  return past !== null ? g.members - past : null;
+}
+function getWeeklyRate(g) {
+  const past = getMembersOn(g, daysAgo(7));
+  return (past !== null && past > 0) ? ((g.members - past) / past * 100) : null;
+}
+
+// Returns monthly growth, or null if not enough history.
+function getMonthlyJoins(g) {
+  const past = getMembersOn(g, daysAgo(30));
+  return past !== null ? g.members - past : null;
+}
+function getMonthlyRate(g) {
+  const past = getMembersOn(g, daysAgo(30));
+  return (past !== null && past > 0) ? ((g.members - past) / past * 100) : null;
+}
+
+function getStatus(g) {
+  const r = getWeeklyRate(g);
+  if (r === null) return { label: '⏳ ডাটা নেই', cls: 'bm' };
+  if (r > 5)  return { label: '✅ High', cls: 'bg' };
+  if (r >= 1) return { label: '⚡ Medium', cls: 'ba' };
+  if (r >= 0) return { label: '⚠️ Low', cls: 'by' };
+  return { label: '📉 Declining', cls: 'br' };
+}
+
+function fNum(n) {
+  if (n === null || n === undefined) return '—';
+  if (n >= 1e6) return (n/1e6).toFixed(1)+'M';
+  if (n >= 1000) return (n/1000).toFixed(1)+'K';
+  return n.toLocaleString();
+}
+
+// Format a delta value (null → '—', positive → '+123', negative → '-123')
+function fDelta(v) {
+  if (v === null || v === undefined) return '—';
+  return (v >= 0 ? '+' : '') + v.toLocaleString();
+}
+
+// Color for a delta value (null → muted, positive → green, negative → red)
+function deltaColor(v) {
+  if (v === null || v === undefined) return 'var(--text-muted)';
+  return v >= 0 ? 'var(--green)' : 'var(--red)';
+}
+
+// Days since a date string
+function daysSince(dateStr) {
+  if (!dateStr) return 0;
+  return Math.max(0, Math.floor((Date.now() - new Date(dateStr)) / 86400000));
+}
+
+// ═══════════════════════════════════════════════════
+// RENDER STATS (5 columns)
+// ═══════════════════════════════════════════════════
+function renderStats() {
+  const total = groups.reduce((s,g) => s + (g.members||0), 0);
+  const todayVals  = groups.map(g => getTodayJoins(g)).filter(v => v !== null);
+  const weekVals   = groups.map(g => getWeeklyJoins(g)).filter(v => v !== null);
+  const monthVals  = groups.map(g => getMonthlyJoins(g)).filter(v => v !== null);
+  const todayJ  = todayVals.reduce((s,v) => s + Math.max(0,v), 0);
+  const weekJ   = weekVals.reduce((s,v) => s + Math.max(0,v), 0);
+  const monthJ  = monthVals.reduce((s,v) => s + Math.max(0,v), 0);
+  const pctW = (weekVals.length > 0 && total > 0) ? (weekJ/total*100).toFixed(1) : null;
+  const pctM = (monthVals.length > 0 && total > 0) ? (monthJ/total*100).toFixed(1) : null;
+
+  document.getElementById('st-members').textContent = fNum(total);
+  document.getElementById('st-today').textContent  = todayVals.length  ? '+'+fNum(todayJ)  : '—';
+  document.getElementById('st-weekly').textContent  = weekVals.length   ? '+'+fNum(weekJ)   : '—';
+  document.getElementById('st-monthly').textContent = monthVals.length  ? '+'+fNum(monthJ)  : '—';
+  document.getElementById('st-groups').textContent  = groups.length;
+
+  document.getElementById('st-today-ch').innerHTML  = todayVals.length ? `<span class="pos">আজ সব গ্রুপ মিলিয়ে</span>` : `<span class="neu">আগের ডাটা নেই</span>`;
+  document.getElementById('st-weekly-ch').innerHTML  = pctW !== null ? `<span class="pos">+${pctW}% বৃদ্ধি</span>` : `<span class="neu">৭ দিনের ডাটা নেই</span>`;
+  document.getElementById('st-monthly-ch').innerHTML = pctM !== null ? `<span class="pos">+${pctM}% বৃদ্ধি</span>` : `<span class="neu">৩০ দিনের ডাটা নেই</span>`;
+  document.getElementById('st-groups-ch').innerHTML  = `<span class="neu">${groups.filter(g=>g.autoSync).length}টি auto sync চালু</span>`;
+  document.getElementById('sidebarCount').textContent = groups.length;
+}
+
+// ═══════════════════════════════════════════════════
+// RENDER LEADING/LAGGING GROUPS
+// ═══════════════════════════════════════════════════
+function updateLeadingLagging() {
+  const noData = (txt) => {
+    document.getElementById('leading-group-name').textContent = txt;
+    document.getElementById('leading-group-val').textContent = '—';
+    document.getElementById('lagging-group-name').textContent = txt;
+    document.getElementById('lagging-group-val').textContent = '—';
+  };
+
+  if (groups.length === 0) { noData('কোনো গ্রুপ নেই'); return; }
+
+  const growthList = groups
+    .map(g => ({ g, growthVal: getMonthlyJoins(g), rate: getMonthlyRate(g) }))
+    .filter(x => x.growthVal !== null);
+
+  if (growthList.length === 0) {
+    noData('ডাটা পর্যাপ্ত নয়');
+    document.getElementById('leading-group-val').textContent = 'আরও সিঙ্ক দরকার';
+    document.getElementById('lagging-group-val').textContent = 'আরও সিঙ্ক দরকার';
+    return;
+  }
+
+  growthList.sort((a, b) => b.growthVal - a.growthVal);
+
+  const leading = growthList[0];
+  const lagging = growthList[growthList.length - 1];
+
+  if (leading) {
+    document.getElementById('leading-group-name').textContent = leading.g.name;
+    const rTxt = leading.rate !== null ? ` (${leading.rate >= 0 ? '+' : ''}${leading.rate.toFixed(1)}%)` : '';
+    document.getElementById('leading-group-val').textContent = `${fDelta(leading.growthVal)} মেম্বার${rTxt}`;
+  }
+  if (lagging) {
+    document.getElementById('lagging-group-name').textContent = lagging.g.name;
+    const rTxt = lagging.rate !== null ? ` (${lagging.rate >= 0 ? '+' : ''}${lagging.rate.toFixed(1)}%)` : '';
+    document.getElementById('lagging-group-val').textContent = `${fDelta(lagging.growthVal)} মেম্বার${rTxt}`;
+    document.getElementById('lagging-group-val').className = lagging.growthVal < 0 ? 'mono neg' : 'mono neu';
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// RENDER DASHBOARD TABLE
+// ═══════════════════════════════════════════════════
+function renderDashTable() {
+  const tbody = document.getElementById('dashTbody');
+  if (!groups.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted)">কোনো গ্রুপ নেই। প্রথমে গ্রুপ যোগ করুন।</td></tr>`;
+    return;
+  }
+  const top = [...groups].sort((a,b)=>b.members-a.members).slice(0,8);
+  tbody.innerHTML = top.map(g => {
+    const tj = getTodayJoins(g);
+    const wj = getWeeklyJoins(g);
+    const mj = getMonthlyJoins(g);
+    const st = getStatus(g);
+    const ss = getSyncStatusBadge(g);
+    return `<tr id="row-${g.id}">
+      <td>
+        <div class="grp-cell">
+          <div class="grp-av ${g.syncStatus==='syncing'?'syncing':''}" style="background:${g.color}">${CAT_ICONS[g.category]||'📌'}</div>
+          <div class="grp-info">
+            <strong>${esc(g.name)}</strong>
+            <small>${g.handle||'—'}</small>
+          </div>
+        </div>
+      </td>
+      <td class="mono" style="font-weight:700">${g.members.toLocaleString()}</td>
+      <td class="mono" style="color:${deltaColor(tj)}">${fDelta(tj)}</td>
+      <td class="mono" style="color:${deltaColor(wj)}">${fDelta(wj)}</td>
+      <td class="mono" style="color:${deltaColor(mj)}">${fDelta(mj)}</td>
+      <td><span class="badge ${st.cls}">${st.label}</span></td>
+      <td>${ss}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════
+// RENDER GROUPS TABLE (full)
+// ═══════════════════════════════════════════════════
+function setSort(key) {
+  if (sortKey === key) {
+    sortAsc = !sortAsc; // toggle direction
+  } else {
+    sortKey = key;
+    sortAsc = key === 'name'; // name: A→Z default, others: desc
+  }
+  // Update arrow indicators
+  document.querySelectorAll('.sort-arrow').forEach(el => {
+    el.classList.remove('active');
+    el.textContent = '↕';
+  });
+  const arrow = document.getElementById('sort-' + key);
+  if (arrow) { arrow.textContent = sortAsc ? '↑' : '↓'; arrow.classList.add('active'); }
+  renderGroupsTable();
+}
+
+function renderGroupsTable() {
+  const search = (document.getElementById('grpSearch')?.value||'').toLowerCase();
+  const catF   = document.getElementById('catFilter')?.value || '';
+  const countryF = document.getElementById('countryFilter')?.value || '';
+  const regionF  = document.getElementById('regionFilter')?.value || '';
+  const stF    = document.getElementById('statusFilter')?.value || '';
+
+  let filtered = groups.filter(g => {
+    if (search && !g.name.toLowerCase().includes(search) && !(g.handle||'').toLowerCase().includes(search)) return false;
+    if (catF && g.category !== catF) return false;
+    if (stF && g.syncStatus !== stF) return false;
+
+    // Fallback location detection for old groups
+    let gCountry = g.country;
+    let gRegion = g.region;
+    if (!gCountry || gCountry === 'Global') {
+      const name = g.name.toLowerCase();
+      for (const [reg, keywords] of Object.entries(LOCATION_KEYWORDS)) {
+        if (keywords.some(kw => name.includes(kw))) {
+          gCountry = 'Bangladesh';
+          gRegion = reg;
+          break;
+        }
+      }
+    }
+    gCountry = gCountry || 'Global';
+
+    if (countryF && gCountry !== countryF) return false;
+    if (regionF && gRegion !== regionF) return false;
+    
+    // Store detected values temporarily for rendering
+    g._renderCountry = gCountry;
+    g._renderRegion = gRegion;
+    
+    return true;
+  });
+
+  // Sort
+  filtered.sort((a, b) => {
+    let av, bv;
+    if (sortKey === 'name')    { av = a.name.toLowerCase(); bv = b.name.toLowerCase(); }
+    else if (sortKey === 'weekly')  { av = getWeeklyJoins(a) ?? -Infinity; bv = getWeeklyJoins(b) ?? -Infinity; }
+    else if (sortKey === 'monthly') { av = getMonthlyJoins(a) ?? -Infinity; bv = getMonthlyJoins(b) ?? -Infinity; }
+    else { av = a.members; bv = b.members; } // default: members
+    if (av < bv) return sortAsc ? -1 : 1;
+    if (av > bv) return sortAsc ? 1 : -1;
+    return 0;
+  });
+
+  const tbody = document.getElementById('grpTbody');
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text-muted)">কোনো গ্রুপ নেই — ফিল্টার পরিবর্তন করুন</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.map(g => {
+    const tj = getTodayJoins(g);
+    const wj = getWeeklyJoins(g);
+    const rate = getWeeklyRate(g);
+    const mj = getMonthlyJoins(g);
+    const mRate = getMonthlyRate(g);
+    const st = getStatus(g);
+    const ss = getSyncStatusBadge(g);
+    const lastSync = g.lastSynced
+      ? new Date(g.lastSynced).toLocaleString('bn-BD',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})
+      : 'কখনো না';
+    const tDays = daysSince(g.addedAt);
+    const tDaysTxt = tDays > 0 ? `${tDays}d tracking` : 'আজকে যোগ';
+    const fbLink = g.url ? `<a class="grp-link" href="${g.url}" target="_blank" rel="noopener">` : '<div class="grp-link">';
+    const fbLinkEnd = g.url ? '</a>' : '</div>';
+    const syncDisabled = !g.url || isSyncing ? 'disabled' : '';
+    
+    const locTxt = g._renderCountry === 'Bangladesh' ? (g._renderRegion ? `BD-${g._renderRegion}` : 'Bangladesh') : g._renderCountry;
+    
+    return `<tr id="row-${g.id}">
+      <td>
+        <div class="grp-cell">
+          <div class="grp-av ${g.syncStatus==='syncing'?'syncing':''}" style="background:${g.color}">${CAT_ICONS[g.category]||'📌'}</div>
+          <div class="grp-info">
+            ${fbLink}<strong>${esc(g.name)}</strong>${fbLinkEnd}
+            <small>${g.handle||'—'} · <span style="color:var(--yellow)">🌍 ${locTxt}</span> · <span style="color:var(--accent-light)">${tDaysTxt}</span></small>
+          </div>
+        </div>
+      </td>
+      <td><span class="badge ba">${CAT_ICONS[g.category]||''} ${g.category}</span></td>
+      <td class="mono" style="font-weight:700">${g.members.toLocaleString()}</td>
+      <td class="mono" style="color:${deltaColor(tj)}">${fDelta(tj)}</td>
+      <td class="mono" style="color:${deltaColor(wj)}">
+        ${fDelta(wj)}
+        ${rate !== null ? `<small style="color:var(--text-muted)">(${rate>=0?'+':''}${rate.toFixed(1)}%)</small>` : ''}
+      </td>
+      <td class="mono" style="color:${deltaColor(mj)}">
+        ${fDelta(mj)}
+        ${mRate !== null ? `<small style="color:var(--text-muted)">(${mRate>=0?'+':''}${mRate.toFixed(1)}%)</small>` : ''}
+      </td>
+      <td><span class="badge ${st.cls}">${st.label}</span></td>
+      <td>${ss}</td>
+      <td>
+        <div class="row-act">
+          <button class="btn btn-ghost btn-sm" onclick="syncOne('${g.id}')" title="এখনই Sync করুন" ${syncDisabled}>🔄</button>
+          <button class="btn btn-ghost btn-sm" onclick="openEdit('${g.id}')">✏️</button>
+          <button class="btn btn-red btn-sm" onclick="deleteGroup('${g.id}')">🗑️</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function getSyncStatusBadge(g) {
+  const m = { ok:'ss-ok', error:'ss-error', syncing:'ss-syncing', pending:'ss-pending', disabled:'ss-disabled' };
+  const l = { ok:'✅ সিঙ্ক হয়েছে', error:'❌ ত্রুটি', syncing:'🔄 সিঙ্ক হচ্ছে...', pending:'⏳ অপেক্ষায়', disabled:'⏸ বন্ধ' };
+  const cls = m[g.syncStatus] || 'ss-disabled';
+  const label = l[g.syncStatus] || '—';
+  if (g.syncStatus === 'error' && g.lastSyncError) {
+    const errMsg = esc(g.lastSyncError.slice(0, 120));
+    return `<span class="err-tooltip"><span class="sync-status ${cls}">${label}</span><span class="tip">⚠️ ${errMsg}</span></span>`;
+  }
+  return `<span class="sync-status ${cls}">${label}</span>`;
+}
+
+function flashRow(groupId) {
+  const row = document.getElementById('row-' + groupId);
+  if (row) { row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash'); }
+}
+
+function updateRowStatus(groupId, status) {
+  renderDashTable();
+  renderGroupsTable();
+}
+
+// ═══════════════════════════════════════════════════
+// CHARTS
+// ═══════════════════════════════════════════════════
+function destroyChart(k) { if (charts[k]) { charts[k].destroy(); delete charts[k]; } }
+
+function renderCharts() {
+  renderGrowthChart();
+  renderCatChart();
+  renderTopChart();
+}
+
+function toggleChartMode() {
+  chartMode = chartMode === 'total' ? 'delta' : 'total';
+  const btn = document.getElementById('chartToggleBtn');
+  if (btn) btn.textContent = chartMode === 'total' ? '📊 মোট' : '📈 দৈনিক';
+  renderGrowthChart();
+}
+
+function renderGrowthChart() {
+  destroyChart('growth');
+  const ctx = document.getElementById('growthChart')?.getContext('2d');
+  if (!ctx) return;
+
+  const dates = Array.from({length: 8}, (_, i) => daysAgo(7 - i));
+  const labels = dates.map(d => d.slice(5)); // MM-DD
+
+  let chartData, borderColor, bgColor, chartLabel;
+
+  if (chartMode === 'total') {
+    // Total combined members each day
+    chartData = dates.map(date =>
+      groups.reduce((s, g) => {
+        const v = getMembersOn(g, date);
+        return s + (v !== null ? v : (g.members || 0));
+      }, 0)
+    );
+    borderColor = '#6366f1'; bgColor = 'rgba(99,102,241,.12)';
+    chartLabel = 'মোট মেম্বার';
+  } else {
+    // Daily new members (delta between consecutive days)
+    chartData = dates.map((date, i) => {
+      if (i === 0) return 0;
+      const prev = dates[i - 1];
+      return groups.reduce((s, g) => {
+        const cur  = getMembersOn(g, date);
+        const last = getMembersOn(g, prev);
+        if (cur !== null && last !== null) return s + (cur - last);
+        return s;
+      }, 0);
+    });
+    borderColor = '#10b981'; bgColor = 'rgba(16,185,129,.12)';
+    chartLabel = 'দৈনিক নতুন মেম্বার';
+  }
+
+  charts.growth = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: chartLabel,
+        data: chartData,
+        borderColor, backgroundColor: bgColor,
+        borderWidth: 2.5, fill: true, tension: .4,
+        pointBackgroundColor: borderColor, pointRadius: 4, pointHoverRadius: 6
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,.04)' }, ticks: { color: '#8b8fa8', font: { family: 'JetBrains Mono', size: 11 } } },
+        y: { grid: { color: 'rgba(255,255,255,.04)' }, ticks: { color: '#8b8fa8', font: { family: 'JetBrains Mono', size: 11 }, callback: v => fNum(v) } }
+      }
+    }
+  });
+}
+
+function renderCatChart() {
+  destroyChart('cat');
+  const ctx = document.getElementById('catChart')?.getContext('2d');
+  if (!ctx || !groups.length) return;
+  const cats = {};
+  groups.forEach(g=>{ cats[g.category]=(cats[g.category]||0)+1; });
+  charts.cat = new Chart(ctx, {
+    type:'doughnut',
+    data:{
+      labels:Object.keys(cats),
+      datasets:[{data:Object.values(cats),backgroundColor:COLORS.slice(0,Object.keys(cats).length),
+        borderWidth:2,borderColor:'#161820',hoverOffset:6}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{color:'#8b8fa8',font:{family:'Sora',size:11},padding:10,usePointStyle:true}}}
+    }
+  });
+}
+
+function renderTopChart() {
+  destroyChart('top');
+  const ctx = document.getElementById('topChart')?.getContext('2d');
+  if (!ctx || !groups.length) return;
+  const top = [...groups].sort((a,b)=>b.members-a.members).slice(0,10);
+  charts.top = new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels:top.map(g=>g.name.length>22?g.name.slice(0,20)+'…':g.name),
+      datasets:[{
+        label:'মেম্বার',
+        data:top.map(g=>g.members),
+        backgroundColor:top.map(g=>g.color+'cc'),
+        borderColor:top.map(g=>g.color),
+        borderWidth:1.5,borderRadius:6
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{grid:{display:false},ticks:{color:'#8b8fa8',font:{family:'Sora',size:11}}},
+        y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#8b8fa8',font:{family:'JetBrains Mono',size:11},callback:v=>fNum(v)}}
+      }
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════
+// SYNC LOG
+// ═══════════════════════════════════════════════════
+async function loadSyncLog() {
+  try {
+    const r = await fetch(`${API}/sync-log`);
+    const log = await r.json();
+    const el = document.getElementById('logContent');
+    if (!log.length) { el.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted)">এখনো কোনো সিঙ্ক হয়নি।</div>'; return; }
+    el.innerHTML = log.map(l => {
+      const diff = l.diff;
+      const diffTxt = diff !== null ? (diff>=0?'+':'')+diff.toLocaleString() : '—';
+      const diffColor = diff > 0 ? 'var(--green)' : diff < 0 ? 'var(--red)' : 'var(--text-muted)';
+      return `<div class="log-item">
+        <div>
+          <div class="log-name">${esc(l.groupName)}</div>
+          <div class="log-meta">${new Date(l.date).toLocaleString('bn-BD')}</div>
+        </div>
+        <div class="log-right">
+          <div class="log-mem">${l.members ? l.members.toLocaleString() : '—'}</div>
+          <div class="log-diff mono" style="color:${diffColor}">${diffTxt} মেম্বার</div>
+        </div>
+      </div>`;
+    }).join('');
+  } catch(e) {
+    document.getElementById('logContent').innerHTML = '<div style="text-align:center;padding:40px;color:var(--red)">সার্ভার সংযোগ নেই।</div>';
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════════
+function applySettings(s) {
+  if (document.getElementById('autoSyncToggle'))
+    document.getElementById('autoSyncToggle').checked = !!s.autoSyncEnabled;
+  if (document.getElementById('headlessToggle'))
+    document.getElementById('headlessToggle').checked = s.headless !== false;
+  if (document.getElementById('intervalInput'))
+    document.getElementById('intervalInput').value = s.syncIntervalMinutes || 30;
+  if (document.getElementById('addIntervalHint'))
+    document.getElementById('addIntervalHint').textContent = s.syncIntervalMinutes || 30;
+  if (document.getElementById('cookiesInput'))
+    document.getElementById('cookiesInput').value = s.cookies || '';
+}
+
+async function saveSettings() {
+  const s = {
+    autoSyncEnabled: document.getElementById('autoSyncToggle').checked,
+    headless: document.getElementById('headlessToggle').checked,
+    syncIntervalMinutes: parseInt(document.getElementById('intervalInput').value) || 30,
+    cookies: document.getElementById('cookiesInput').value.trim()
+  };
+  try {
+    await fetch(`${API}/settings`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(s) });
+    showToast('✅ সেটিংস সেভ হয়েছে!', `কনফিগারেশন আপডেট সম্পন্ন হয়েছে।`);
+  } catch(e) { showToast('❌ সেটিংস সেভ ব্যর্থ', e.message, 'err'); }
+}
+
+async function loadServerStatus() {
+  try {
+    const r = await fetch(`${API}/status`);
+    const s = await r.json();
+    document.getElementById('serverStatus').innerHTML = `
+      🤖 Puppeteer: <strong style="color:var(--green)">✓ প্রস্তুত</strong><br>
+      📂 গ্রুপ: <strong>${s.groupCount}</strong><br>
+      🔄 Auto Sync: <strong style="color:${s.autoSyncEnabled?'var(--green)':'var(--red)'}">${s.autoSyncEnabled?'চালু':'বন্ধ'}</strong><br>
+      ⏰ Interval: <strong>${s.syncInterval} মিনিট</strong><br>
+      🕐 Sync চলছে: <strong>${s.isSyncing?'হ্যাঁ':'না'}</strong>
+    `;
+    document.getElementById('dataStats').innerHTML = `
+      📂 মোট গ্রুপ: <strong>${s.groupCount}</strong><br>
+      🔄 Auto Sync: <strong>${s.autoSyncEnabled?'চালু':'বন্ধ'}</strong><br>
+      ⏰ Interval: <strong>${s.syncInterval} মিনিট</strong>
+    `;
+  } catch(e) {
+    document.getElementById('serverStatus').innerHTML = `<span style="color:var(--red)">❌ সার্ভার সংযুক্ত নেই। <code>npm start</code> চালান।</span>`;
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// GROUP CRUD
+// ═══════════════════════════════════════════════════
+async function addGroup() {
+  const name = document.getElementById('addName').value.trim();
+  const url  = document.getElementById('addUrl').value.trim();
+  const cat  = document.getElementById('addCat').value;
+  const mem  = parseInt(document.getElementById('addMembers').value) || 0;
+  const hand = document.getElementById('addHandle').value.trim();
+  const country = document.getElementById('addCountry').value;
+  const region = document.getElementById('addRegion').value;
+
+  if (!name) { showToast('⚠️ নাম দিন', 'গ্রুপের নাম আবশ্যক', 'warn'); return; }
+
+  try {
+    const r = await fetch(`${API}/groups`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ name, url, category:cat, members:mem, handle:hand, country, region })
+    });
+    if (!r.ok) {
+      const err = await r.json();
+      throw new Error(err.error || 'Unknown error');
+    }
+    const g = await r.json();
+    closeModal('addModal');
+    ['addName','addUrl','addHandle','addMembers'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('addCountry').value = 'Global';
+    updateRegions('addCountry', 'addRegion');
+    showToast('✅ গ্রুপ যোগ হয়েছে!', `"${name}" যোগ করা হয়েছে। Sync শীঘ্রই শুরু হবে।`);
+    if (url) setTimeout(() => syncOne(g.id), 1500);
+  } catch(e) { showToast('❌ ব্যর্থ', e.message, 'err'); }
+}
+
+async function updateGroup() {
+  const id = document.getElementById('editId').value;
+  const body = {
+    name: document.getElementById('editName').value.trim(),
+    category: document.getElementById('editCat').value,
+    members: parseInt(document.getElementById('editMembers').value) || undefined,
+    url: document.getElementById('editUrl').value.trim(),
+    autoSync: document.getElementById('editAutoSync').checked,
+    country: document.getElementById('editCountry').value,
+    region: document.getElementById('editRegion').value
+  };
+  try {
+    const r = await fetch(`${API}/groups/${id}`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) });
+    if (!r.ok) {
+      const err = await r.json();
+      throw new Error(err.error || 'Unknown error');
+    }
+    closeModal('editModal');
+    showToast('✅ আপডেট সফল!', 'গ্রুপের তথ্য আপডেট হয়েছে।');
+  } catch(e) { showToast('❌ ব্যর্থ', e.message, 'err'); }
+}
+
+async function deleteGroup(id) {
+  const g = groups.find(x=>x.id===id);
+  if (!g) return;
+  showConfirm(
+    '🗑️',
+    'গ্রুপ ডিলিট করবেন?',
+    `"${g.name}" মুছে ফেলা হবে। এই কাজটি ফেরানো যাবে না।`,
+    'btn-red',
+    '🗑️ ডিলিট করুন',
+    async () => {
+      try {
+        await fetch(`${API}/groups/${id}`, { method:'DELETE' });
+        showToast('🗑️ ডিলিট হয়েছে', `"${g.name}" মুছে ফেলা হয়েছে।`, 'warn');
+      } catch(e) { showToast('❌ ব্যর্থ', e.message, 'err'); }
+    }
+  );
+}
+
+async function syncOne(id) {
+  try {
+    await fetch(`${API}/sync/${id}`, { method:'POST' });
+    showToast('🔄 Sync শুরু', 'Puppeteer Facebook থেকে ডাটা নিচ্ছে...', 'info');
+  } catch(e) { showToast('❌ ব্যর্থ', 'সার্ভার সংযোগ নেই', 'err'); }
+}
+
+async function syncAll() {
+  try {
+    await fetch(`${API}/sync-all`, { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' });
+    showToast('🔄 Sync শুরু', 'সব গ্রুপ সিঙ্ক হচ্ছে...', 'info');
+  } catch(e) { showToast('❌ সার্ভার সংযোগ নেই', 'server চালু আছে?', 'err'); }
+}
+
+// ═══════════════════════════════════════════════════
+// BACKUP / RESTORE
+// ═══════════════════════════════════════════════════
+async function backupData() {
+  window.open(`${API}/backup`, '_blank');
+  showToast('📥 ব্যাকআপ ডাউনলোড হচ্ছে...', '', 'info');
+}
+
+function restoreData(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    let data;
+    try { data = JSON.parse(e.target.result); }
+    catch(err) { showToast('❌ ফাইল পড়া যায়নি', 'JSON ফরম্যাট সঠিক নয়।', 'err'); input.value = ''; return; }
+    const cnt = data.groups?.length || 0;
+    showConfirm(
+      '📤',
+      'ব্যাকআপ রিস্টোর করবেন?',
+      `${cnt}টি গ্রুপ পুনরুদ্ধার হবে। বিদ্যমান ডাটা প্রতিস্থাপিত হবে।`,
+      'btn-primary',
+      '📤 রিস্টোর করুন',
+      async () => {
+        try {
+          const r = await fetch(`${API}/restore`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+          if (!r.ok) { const err = await r.json(); showToast('❌ রিস্টোর ব্যর্থ', err.error || 'সার্ভার ত্রুটি', 'err'); }
+        } catch(err) { showToast('❌ রিস্টোর ব্যর্থ', err.message, 'err'); }
+        input.value = '';
+      }
+    );
+    input.value = '';
+  };
+  reader.readAsText(file);
+}
+
+async function clearAll() {
+  showConfirm(
+    '⚠️',
+    'সমস্ত ডাটা মুছবেন?',
+    'সব গ্রুপ ও সিঙ্ক লগ স্থায়ীভাবে মুছে যাবে। এই কাজটি ফেরানো যাবে না!',
+    'btn-red',
+    '🗑️ সব মুছুন',
+    async () => {
+      try {
+        await fetch(`${API}/clear`, { method: 'DELETE' });
+        showToast('🗑️ সব মুছে গেছে', 'CRM রিসেট হয়েছে।', 'warn');
+      } catch(e) { showToast('❌ ব্যর্থ', e.message, 'err'); }
+    }
+  );
+}
+
+// ═══════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function parseUrl(urlId, handleId, nameId) {
+  const url = document.getElementById(urlId)?.value || '';
+  const m = url.match(/facebook\.com\/groups\/([^/?&#]+)/);
+  if (m) {
+    document.getElementById(handleId).value = m[1];
+    if (!document.getElementById(nameId).value)
+      document.getElementById(nameId).placeholder = 'Group - ' + m[1];
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// MODAL HELPERS
+// ═══════════════════════════════════════════════════
+function openEdit(id) {
+  const g = groups.find(x=>x.id===id);
+  if (!g) return;
+  document.getElementById('editId').value = g.id;
+  document.getElementById('editName').value = g.name;
+  document.getElementById('editCat').value = g.category;
+  document.getElementById('editMembers').value = g.members;
+  document.getElementById('editUrl').value = g.url || '';
+  document.getElementById('editAutoSync').checked = !!g.autoSync;
+  document.getElementById('editCountry').value = g.country || 'Global';
+  updateRegions('editCountry', 'editRegion');
+  document.getElementById('editRegion').value = g.region || '';
+  openModal('editModal');
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ── Custom confirm dialog ──
+function showConfirm(icon, title, msg, btnCls, btnLabel, onOk) {
+  document.getElementById('confirmIcon').textContent = icon;
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmMsg').textContent = msg;
+  const okBtn = document.getElementById('confirmOkBtn');
+  okBtn.className = `btn ${btnCls}`;
+  okBtn.textContent = btnLabel;
+  // Replace old listener
+  const newBtn = okBtn.cloneNode(true);
+  okBtn.parentNode.replaceChild(newBtn, okBtn);
+  newBtn.addEventListener('click', () => {
+    closeModal('confirmModal');
+    onOk();
+  });
+  openModal('confirmModal');
+}
+
+document.querySelectorAll('.overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+// ═══════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════
+const PAGE_META = {
+  dashboard: ['ড্যাশবোর্ড', 'রিয়েল-টাইম আপডেট'],
+  groups:    ['গ্রুপ ম্যানেজমেন্ট', 'সব গ্রুপ পরিচালনা করুন'],
+  log:       ['সিঙ্ক লগ', 'সব আপডেটের ইতিহাস'],
+  settings:  ['সেটিংস', 'Auto Sync কনফিগার করুন'],
+};
+
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p)?.classList.add('active');
+  document.querySelector(`.nav-item[data-page="${p}"]`)?.classList.add('active');
+  const [title, sub] = PAGE_META[p] || ['', ''];
+  // Fix: update only the text node, not innerHTML (which would wipe the <span>)
+  const ptEl = document.getElementById('pageTitle');
+  ptEl.childNodes[0].textContent = title + ' ';
+  document.getElementById('pageSub').textContent = sub;
+
+  if (p === 'dashboard') { refreshAll(); }
+  if (p === 'groups') renderGroupsTable();
+  if (p === 'log') loadSyncLog();
+  if (p === 'settings') { applySettings(settings); loadServerStatus(); }
+}
+
+document.querySelectorAll('.nav-item[data-page]').forEach(item => {
+  item.addEventListener('click', () => showPage(item.dataset.page));
+});
+
+// ═══════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════
+function showToast(title, msg='', type='success') {
+  const icons = { success:'✅', err:'❌', warn:'⚠️', info:'ℹ️' };
+  const box = document.getElementById('toastBox');
+  const t = document.createElement('div');
+  t.className = `toast ${type!=='success'?type:''}`;
+  t.innerHTML = `<div class="t-icon">${icons[type]||'✅'}</div>
+    <div class="t-body"><div class="t-title">${title}</div>${msg?`<div class="t-msg">${msg}</div>`:''}</div>
+    <button class="t-x" onclick="this.closest('.toast').remove()">✕</button>`;
+  box.appendChild(t);
+  setTimeout(()=>t.remove(), 6000);
+}
+
+// ═══════════════════════════════════════════════════
+// CSV EXPORT
+// ═══════════════════════════════════════════════════
+function exportCSV() {
+  if (!groups.length) { showToast('⚠️ কোনো গ্রুপ নেই', 'প্রথমে গ্রুপ যোগ করুন', 'warn'); return; }
+  const header = ['নাম','ক্যাটাগরি','মেম্বার','আজকে','সাপ্তাহিক','মাসিক','URL','সর্বশেষ সিঙ্ক','ট্র্যাকিং (দিন)'];
+  const rows = groups.map(g => [
+    `"${g.name.replace(/"/g,'""')}"`,
+    g.category,
+    g.members,
+    getTodayJoins(g) ?? '',
+    getWeeklyJoins(g) ?? '',
+    getMonthlyJoins(g) ?? '',
+    g.url || '',
+    g.lastSynced ? new Date(g.lastSynced).toLocaleString('bn-BD') : '',
+    daysSince(g.addedAt)
+  ]);
+  const csv = [header, ...rows].map(r => r.join(',')).join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `fb_groups_${today()}.csv`; a.click();
+  URL.revokeObjectURL(url);
+  showToast('📥 CSV তৈরি হয়েছে!', `${groups.length}টি গ্রুপ export হয়েছে।`, 'info');
+}
+
+// ═══════════════════════════════════════════════════
+// REFRESH ALL
+// ═══════════════════════════════════════════════════
+function refreshAll() {
+  renderStats();
+  renderDashTable();
+  updateLeadingLagging();
+  if (document.getElementById('page-groups').classList.contains('active')) renderGroupsTable();
+  if (document.getElementById('page-dashboard').classList.contains('active')) renderCharts();
+}
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+connectWS();
+
+// Keyboard shortcut
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey||e.metaKey) && e.key==='n') { e.preventDefault(); openModal('addModal'); }
+});
+
+// Heartbeat ping
+setInterval(() => {
+  if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({type:'ping'}));
+}, 30000);
+</script>
+</body>
+</html>

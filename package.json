@@ -1,0 +1,17 @@
+{
+  "name": "fb-group-crm",
+  "version": "1.0.0",
+  "description": "Facebook Group CRM Auto-Sync Dashboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "puppeteer": "^22.10.0",
+    "ws": "^8.17.0"
+  },
+  "author": "",
+  "license": "ISC"
+}

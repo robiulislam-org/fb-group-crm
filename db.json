@@ -1,0 +1,940 @@
+{
+  "settings": {
+    "autoSyncEnabled": true,
+    "headless": true,
+    "syncIntervalMinutes": 30,
+    "cookies": ""
+  },
+  "groups": [
+    {
+      "id": "g_1779963052270_kw9su6",
+      "name": "Food Bank Faridpur",
+      "category": "General",
+      "url": "https://www.facebook.com/groups/foodbankfaridpur1",
+      "handle": "foodbankfaridpur1",
+      "members": 113300,
+      "color": "#6366f1",
+      "addedAt": "2026-05-28",
+      "syncStatus": "ok",
+      "lastSynced": "2026-05-28T13:55:02.824Z",
+      "lastSyncError": null,
+      "autoSync": true,
+      "history": [
+        {
+          "date": "2026-05-28",
+          "members": 113300
+        }
+      ],
+      "scrapeSource": "dom"
+    },
+    {
+      "id": "g_1779963537551_fmw7yg",
+      "name": "Tuition Service Faridpur",
+      "category": "Education",
+      "url": "https://www.facebook.com/groups/tuitionservicefaridpur",
+      "handle": "tuitionservicefaridpur",
+      "members": 6300,
+      "color": "#10b981",
+      "addedAt": "2026-05-28",
+      "syncStatus": "ok",
+      "lastSynced": "2026-05-28T13:55:17.336Z",
+      "lastSyncError": null,
+      "autoSync": true,
+      "history": [
+        {
+          "date": "2026-05-28",
+          "members": 6300
+        }
+      ],
+      "scrapeSource": "dom"
+    },
+    {
+      "id": "g_1779963598124_213ygi",
+      "name": "Jobs in Faridpur",
+      "category": "Business",
+      "url": "https://www.facebook.com/groups/jobsinfaridpur",
+      "handle": "jobsinfaridpur",
+      "members": 14000,
+      "color": "#f59e0b",
+      "addedAt": "2026-05-28",
+      "syncStatus": "ok",
+      "lastSynced": "2026-05-28T13:55:33.769Z",
+      "lastSyncError": null,
+      "autoSync": true,
+      "history": [
+        {
+          "date": "2026-05-28",
+          "members": 14000
+        }
+      ],
+      "scrapeSource": "dom"
+    },
+    {
+      "id": "g_1779963657625_3mporf",
+      "name": "To Let Faridpur",
+      "category": "Community",
+      "url": "https://www.facebook.com/groups/toletfaridpur1",
+      "handle": "toletfaridpur1",
+      "members": 39700,
+      "color": "#ef4444",
+      "addedAt": "2026-05-28",
+      "syncStatus": "ok",
+      "lastSynced": "2026-05-28T13:55:51.416Z",
+      "lastSyncError": null,
+      "autoSync": true,
+      "history": [
+        {
+          "date": "2026-05-28",
+          "members": 39700
+        }
+      ],
+      "scrapeSource": "dom"
+    },
+    {
+      "id": "g_1779972227221_jve9vw",
+      "name": "Food Bank – Gulshan | Banani | Baridhara",
+      "category": "General",
+      "url": "https://www.facebook.com/groups/foodbankgulshanbananibaridhara",
+      "handle": "foodbankgulshanbananibaridhara",
+      "members": 2200,
+      "color": "#a855f7",
+      "addedAt": "2026-05-28",
+      "syncStatus": "ok",
+      "lastSynced": "2026-05-28T13:56:05.105Z",
+      "lastSyncError": null,
+      "autoSync": true,
+      "history": [
+        {
+          "date": "2026-05-28",
+          "members": 2200
+        }
+      ],
+      "scrapeSource": "dom"
+    },
+    {
+      "id": "g_1779972275512_yyknau",
+      "name": "Buy & Sell – Gulshan | Banani | Baridhara",
+      "category": "General",
+      "url": "https://www.facebook.com/groups/buyandsellgulshanbananibaridhara",
+      "handle": "buyandsellgulshanbananibaridhara",
+      "members": 4000,
+      "color": "#3b82f6",
+      "addedAt": "2026-05-28",
+      "syncStatus": "ok",
+      "lastSynced": "2026-05-28T13:56:19.517Z",
+      "lastSyncError": null,
+      "autoSync": true,
+      "history": [
+        {
+          "date": "2026-05-28",
+          "members": 4000
+        }
+      ],
+      "scrapeSource": "dom"
+    },
+    {
+      "id": "g_1779972337823_yj9z8f",
+      "name": "Buy and Sell Faridpur",
+      "category": "General",
+      "url": "https://www.facebook.com/groups/buyandsellfaridpur1",
+      "handle": "buyandsellfaridpur1",
+      "members": 4400,
+      "color": "#06b6d4",
+      "addedAt": "2026-05-28",
+      "syncStatus": "ok",
+      "lastSynced": "2026-05-28T13:56:34.148Z",
+      "lastSyncError": null,
+      "autoSync": true,
+      "history": [
+        {
+          "date": "2026-05-28",
+          "members": 4400
+        }
+      ],
+      "scrapeSource": "dom"
+    },
+    {
+      "id": "g_1779972499075_3nzzys",
+      "name": "To-Let Banani",
+      "category": "General",
+      "url": "https://www.facebook.com/groups/toletbanani",
+      "handle": "toletbanani",
+      "members": 0,
+      "color": "#ec4899",
+      "addedAt": "2026-05-28",
+      "syncStatus": "error",
+      "lastSynced": null,
+      "lastSyncError": "Member count pattern not found on page. Facebook may require login or blocked the request.",
+      "autoSync": true,
+      "history": []
+    },
+    {
+      "id": "g_1779972612596_6nyp0m",
+      "name": "To Let Dhaka",
+      "category": "General",
+      "url": "https://www.facebook.com/groups/toletdhaka1/",
+      "handle": "toletdhaka1",
+      "members": 1300,
+      "color": "#84cc16",
+      "addedAt": "2026-05-28",
+      "syncStatus": "ok",
+      "lastSynced": "2026-05-28T13:57:04.546Z",
+      "lastSyncError": null,
+      "autoSync": true,
+      "history": [
+        {
+          "date": "2026-05-28",
+          "members": 1300
+        }
+      ],
+      "scrapeSource": "dom"
+    },
+    {
+      "id": "g_1779972639654_3cqw5p",
+      "name": "To Let Chittagong (চট্টগ্রাম বাড়িভাড়া)",
+      "category": "General",
+      "url": "https://www.facebook.com/groups/toletchittagong/",
+      "handle": "toletchittagong",
+      "members": 2900,
+      "color": "#f97316",
+      "addedAt": "2026-05-28",
+      "syncStatus": "ok",
+      "lastSynced": "2026-05-28T13:57:17.677Z",
+      "lastSyncError": null,
+      "autoSync": true,
+      "history": [
+        {
+          "date": "2026-05-28",
+          "members": 2900
+        }
+      ],
+      "scrapeSource": "dom"
+    },
+    {
+      "id": "g_1779972662562_xpajh0",
+      "name": "To Let Rajshahi - রাজশাহীতে বাসা ভাড়া",
+      "category": "General",
+      "url": "https://www.facebook.com/groups/toletrajshahi1/",
+      "handle": "toletrajshahi1",
+      "members": 3300,
+      "color": "#6366f1",
+      "addedAt": "2026-05-28",
+      "syncStatus": "ok",
+      "lastSynced": "2026-05-28T13:57:31.809Z",
+      "lastSyncError": null,
+      "autoSync": true,
+      "history": [
+        {
+          "date": "2026-05-28",
+          "members": 3300
+        }
+      ],
+      "scrapeSource": "dom"
+    },
+    {
+      "id": "g_1779972687952_xzekoy",
+      "name": "TO-LET UTTARA ALL SECTOR",
+      "category": "General",
+      "url": "https://www.facebook.com/groups/toletuttara1/",
+      "handle": "toletuttara1",
+      "members": 1300,
+      "color": "#10b981",
+      "addedAt": "2026-05-28",
+      "syncStatus": "ok",
+      "lastSynced": "2026-05-28T13:57:45.294Z",
+      "lastSyncError": null,
+      "autoSync": true,
+      "history": [
+        {
+          "date": "2026-05-28",
+          "members": 1300
+        }
+      ],
+      "scrapeSource": "dom"
+    },
+    {
+      "id": "g_1779972709949_a9bbaz",
+      "name": "To Let Rajbari",
+      "category": "General",
+      "url": "https://www.facebook.com/groups/toletrajbari1/",
+      "handle": "toletrajbari1",
+      "members": 1400,
+      "color": "#f59e0b",
+      "addedAt": "2026-05-28",
+      "syncStatus": "ok",
+      "lastSynced": "2026-05-28T13:58:07.543Z",
+      "lastSyncError": null,
+      "autoSync": true,
+      "history": [
+        {
+          "date": "2026-05-28",
+          "members": 1400
+        }
+      ],
+      "scrapeSource": "dom"
+    },
+    {
+      "id": "g_1779972732410_8tq2xk",
+      "name": "To Let Bhanga",
+      "category": "General",
+      "url": "https://www.facebook.com/groups/toletbhanga/",
+      "handle": "toletbhanga",
+      "members": 1400,
+      "color": "#ef4444",
+      "addedAt": "2026-05-28",
+      "syncStatus": "ok",
+      "lastSynced": "2026-05-28T13:58:23.035Z",
+      "lastSyncError": null,
+      "autoSync": true,
+      "history": [
+        {
+          "date": "2026-05-28",
+          "members": 1400
+        }
+      ],
+      "scrapeSource": "dom"
+    },
+    {
+      "id": "g_1779973228361_mgtugy",
+      "name": "Bangladesh Land & Property Sale (জমি কেনাবেচা বাংলাদেশ)",
+      "category": "General",
+      "url": "https://www.facebook.com/groups/bangladeshlandpropertysale",
+      "handle": "bangladeshlandpropertysale",
+      "members": 1300,
+      "color": "#a855f7",
+      "addedAt": "2026-05-28",
+      "syncStatus": "ok",
+      "lastSynced": "2026-05-28T13:58:40.770Z",
+      "lastSyncError": null,
+      "autoSync": true,
+      "history": [
+        {
+          "date": "2026-05-28",
+          "members": 1300
+        }
+      ],
+      "scrapeSource": "dom"
+    },
+    {
+      "id": "g_1779973342002_73dx0r",
+      "name": "Buy and Sell UK",
+      "category": "General",
+      "url": "https://www.facebook.com/groups/566191795964680",
+      "handle": "566191795964680",
+      "members": 316,
+      "color": "#3b82f6",
+      "addedAt": "2026-05-28",
+      "syncStatus": "ok",
+      "lastSynced": "2026-05-28T13:58:58.479Z",
+      "lastSyncError": null,
+      "autoSync": true,
+      "history": [
+        {
+          "date": "2026-05-28",
+          "members": 316
+        }
+      ],
+      "scrapeSource": "dom"
+    },
+    {
+      "id": "g_1779976195703_6c8e45",
+      "name": "Jobs in Gulshan",
+      "category": "General",
+      "url": "https://www.facebook.com/groups/jobsingulshan/",
+      "handle": "jobsingulshan",
+      "members": 2200,
+      "color": "#06b6d4",
+      "addedAt": "2026-05-28",
+      "syncStatus": "ok",
+      "lastSynced": "2026-05-28T13:59:17.771Z",
+      "lastSyncError": null,
+      "autoSync": true,
+      "history": [
+        {
+          "date": "2026-05-28",
+          "members": 2200
+        }
+      ],
+      "scrapeSource": "dom"
+    },
+    {
+      "id": "g_1779976266207_bkxyin",
+      "name": "Buy and Sell Baridhara",
+      "category": "General",
+      "url": "https://www.facebook.com/groups/buyandsellbaridhara/",
+      "handle": "buyandsellbaridhara",
+      "members": 0,
+      "color": "#ec4899",
+      "addedAt": "2026-05-28",
+      "syncStatus": "error",
+      "lastSynced": null,
+      "lastSyncError": "Member count pattern not found on page. Facebook may require login or blocked the request.",
+      "autoSync": true,
+      "history": []
+    },
+    {
+      "id": "g_1779976307737_aq8asy",
+      "name": "Buy and Sell Dhanmondi, Panthapath",
+      "category": "General",
+      "url": "https://www.facebook.com/groups/buyandselldhanmondipanthapath/",
+      "handle": "buyandselldhanmondipanthapath",
+      "members": 0,
+      "color": "#84cc16",
+      "addedAt": "2026-05-28",
+      "syncStatus": "error",
+      "lastSynced": null,
+      "lastSyncError": "Member count pattern not found on page. Facebook may require login or blocked the request.",
+      "autoSync": true,
+      "history": []
+    },
+    {
+      "id": "g_1779976333619_ba09qe",
+      "name": "Buy and Sell Gulshan",
+      "category": "General",
+      "url": "https://www.facebook.com/groups/buyandsellgulshan/",
+      "handle": "buyandsellgulshan",
+      "members": 2400,
+      "color": "#f97316",
+      "addedAt": "2026-05-28",
+      "syncStatus": "ok",
+      "lastSynced": "2026-05-28T14:00:09.974Z",
+      "lastSyncError": null,
+      "autoSync": true,
+      "history": [
+        {
+          "date": "2026-05-28",
+          "members": 2400
+        }
+      ],
+      "scrapeSource": "dom"
+    },
+    {
+      "id": "g_1779976372797_jqs6vu",
+      "name": "Buy & Sell – Gulshan | Banani | Baridhara",
+      "category": "General",
+      "url": "https://www.facebook.com/groups/buyandsellgulshanbananibaridhara/",
+      "handle": "buyandsellgulshanbananibaridhara",
+      "members": 4000,
+      "color": "#6366f1",
+      "addedAt": "2026-05-28",
+      "syncStatus": "ok",
+      "lastSynced": "2026-05-28T14:00:22.668Z",
+      "lastSyncError": null,
+      "autoSync": true,
+      "history": [
+        {
+          "date": "2026-05-28",
+          "members": 4000
+        }
+      ],
+      "scrapeSource": "dom"
+    },
+    {
+      "id": "g_1779976404035_3kf2gt",
+      "name": "Food Bank Munshiganj",
+      "category": "General",
+      "url": "https://www.facebook.com/groups/foodbankmunshiganj1/",
+      "handle": "foodbankmunshiganj1",
+      "members": 0,
+      "color": "#10b981",
+      "addedAt": "2026-05-28",
+      "syncStatus": "error",
+      "lastSynced": null,
+      "lastSyncError": "Member count pattern not found on page. Facebook may require login or blocked the request.",
+      "autoSync": true,
+      "history": []
+    }
+  ],
+  "syncLog": [
+    {
+      "groupId": "g_1779976372797_jqs6vu",
+      "groupName": "Buy & Sell – Gulshan | Banani | Baridhara",
+      "members": 4000,
+      "date": "2026-05-28T14:00:22.668Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779976333619_ba09qe",
+      "groupName": "Buy and Sell Gulshan",
+      "members": 2400,
+      "date": "2026-05-28T14:00:09.974Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779976195703_6c8e45",
+      "groupName": "Jobs in Gulshan",
+      "members": 2200,
+      "date": "2026-05-28T13:59:17.772Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779973342002_73dx0r",
+      "groupName": "Buy and Sell UK",
+      "members": 316,
+      "date": "2026-05-28T13:58:58.479Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779973228361_mgtugy",
+      "groupName": "Bangladesh Land & Property Sale (জমি কেনাবেচা বাংলাদেশ)",
+      "members": 1300,
+      "date": "2026-05-28T13:58:40.770Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972732410_8tq2xk",
+      "groupName": "To Let Bhanga",
+      "members": 1400,
+      "date": "2026-05-28T13:58:23.035Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972709949_a9bbaz",
+      "groupName": "To Let Rajbari",
+      "members": 1400,
+      "date": "2026-05-28T13:58:07.543Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972687952_xzekoy",
+      "groupName": "TO-LET UTTARA ALL SECTOR",
+      "members": 1300,
+      "date": "2026-05-28T13:57:45.294Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972662562_xpajh0",
+      "groupName": "To Let Rajshahi - রাজশাহীতে বাসা ভাড়া",
+      "members": 3300,
+      "date": "2026-05-28T13:57:31.809Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972639654_3cqw5p",
+      "groupName": "To Let Chittagong (চট্টগ্রাম বাড়িভাড়া)",
+      "members": 2900,
+      "date": "2026-05-28T13:57:17.677Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972612596_6nyp0m",
+      "groupName": "To Let Dhaka",
+      "members": 1300,
+      "date": "2026-05-28T13:57:04.546Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972337823_yj9z8f",
+      "groupName": "Buy and Sell Faridpur",
+      "members": 4400,
+      "date": "2026-05-28T13:56:34.148Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972275512_yyknau",
+      "groupName": "Buy & Sell – Gulshan | Banani | Baridhara",
+      "members": 4000,
+      "date": "2026-05-28T13:56:19.517Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972227221_jve9vw",
+      "groupName": "Food Bank – Gulshan | Banani | Baridhara",
+      "members": 2200,
+      "date": "2026-05-28T13:56:05.105Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779963657625_3mporf",
+      "groupName": "To Let Faridpur",
+      "members": 39700,
+      "date": "2026-05-28T13:55:51.416Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779963598124_213ygi",
+      "groupName": "Jobs in Faridpur",
+      "members": 14000,
+      "date": "2026-05-28T13:55:33.769Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779963537551_fmw7yg",
+      "groupName": "Tuition Service Faridpur",
+      "members": 6300,
+      "date": "2026-05-28T13:55:17.336Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779963052270_kw9su6",
+      "groupName": "Food Bank Faridpur",
+      "members": 113300,
+      "date": "2026-05-28T13:55:02.824Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779976372797_jqs6vu",
+      "groupName": "Buy & Sell – Gulshan | Banani | Baridhara",
+      "members": 4000,
+      "date": "2026-05-28T13:53:08.078Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779976333619_ba09qe",
+      "groupName": "Buy and Sell Gulshan",
+      "members": 2400,
+      "date": "2026-05-28T13:52:32.563Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779976195703_6c8e45",
+      "groupName": "Jobs in Gulshan",
+      "members": 2200,
+      "date": "2026-05-28T13:50:13.637Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779973342002_73dx0r",
+      "groupName": "Buy and Sell UK",
+      "members": 316,
+      "date": "2026-05-28T13:36:36.677Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779973228361_mgtugy",
+      "groupName": "Bangladesh Land & Property Sale (জমি কেনাবেচা বাংলাদেশ)",
+      "members": 1300,
+      "date": "2026-05-28T13:36:14.565Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972732410_8tq2xk",
+      "groupName": "To Let Bhanga",
+      "members": 1400,
+      "date": "2026-05-28T13:35:58.907Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972687952_xzekoy",
+      "groupName": "TO-LET UTTARA ALL SECTOR",
+      "members": 1300,
+      "date": "2026-05-28T13:35:33.693Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972662562_xpajh0",
+      "groupName": "To Let Rajshahi - রাজশাহীতে বাসা ভাড়া",
+      "members": 3300,
+      "date": "2026-05-28T13:35:20.897Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972639654_3cqw5p",
+      "groupName": "To Let Chittagong (চট্টগ্রাম বাড়িভাড়া)",
+      "members": 2900,
+      "date": "2026-05-28T13:35:06.681Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972612596_6nyp0m",
+      "groupName": "To Let Dhaka",
+      "members": 1300,
+      "date": "2026-05-28T13:34:53.380Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972337823_yj9z8f",
+      "groupName": "Buy and Sell Faridpur",
+      "members": 4400,
+      "date": "2026-05-28T13:34:25.487Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972275512_yyknau",
+      "groupName": "Buy & Sell – Gulshan | Banani | Baridhara",
+      "members": 4000,
+      "date": "2026-05-28T13:34:13.344Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972227221_jve9vw",
+      "groupName": "Food Bank – Gulshan | Banani | Baridhara",
+      "members": 2200,
+      "date": "2026-05-28T13:33:59.081Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779963657625_3mporf",
+      "groupName": "To Let Faridpur",
+      "members": 39700,
+      "date": "2026-05-28T13:33:45.973Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779963598124_213ygi",
+      "groupName": "Jobs in Faridpur",
+      "members": 14000,
+      "date": "2026-05-28T13:33:32.783Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779963537551_fmw7yg",
+      "groupName": "Tuition Service Faridpur",
+      "members": 6300,
+      "date": "2026-05-28T13:33:19.740Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779963052270_kw9su6",
+      "groupName": "Food Bank Faridpur",
+      "members": 113300,
+      "date": "2026-05-28T13:33:02.476Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779973342002_73dx0r",
+      "groupName": "Buy and Sell UK",
+      "members": 316,
+      "date": "2026-05-28T13:02:43.891Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779973228361_mgtugy",
+      "groupName": "Bangladesh Land & Property Sale (জমি কেনাবেচা বাংলাদেশ)",
+      "members": 1300,
+      "date": "2026-05-28T13:00:45.450Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972732410_8tq2xk",
+      "groupName": "To Let Bhanga",
+      "members": 1400,
+      "date": "2026-05-28T12:57:04.310Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972709949_a9bbaz",
+      "groupName": "To Let Rajbari",
+      "members": 1400,
+      "date": "2026-05-28T12:56:46.458Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972687952_xzekoy",
+      "groupName": "TO-LET UTTARA ALL SECTOR",
+      "members": 1300,
+      "date": "2026-05-28T12:56:34.671Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972662562_xpajh0",
+      "groupName": "To Let Rajshahi - রাজশাহীতে বাসা ভাড়া",
+      "members": 3300,
+      "date": "2026-05-28T12:56:21.735Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972639654_3cqw5p",
+      "groupName": "To Let Chittagong (চট্টগ্রাম বাড়িভাড়া)",
+      "members": 2900,
+      "date": "2026-05-28T12:56:09.594Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972337823_yj9z8f",
+      "groupName": "Buy and Sell Faridpur",
+      "members": 4400,
+      "date": "2026-05-28T12:55:33.013Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972275512_yyknau",
+      "groupName": "Buy & Sell – Gulshan | Banani | Baridhara",
+      "members": 4000,
+      "date": "2026-05-28T12:55:20.126Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972227221_jve9vw",
+      "groupName": "Food Bank – Gulshan | Banani | Baridhara",
+      "members": 2200,
+      "date": "2026-05-28T12:55:06.847Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779963657625_3mporf",
+      "groupName": "To Let Faridpur",
+      "members": 39700,
+      "date": "2026-05-28T12:54:53.844Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779963598124_213ygi",
+      "groupName": "Jobs in Faridpur",
+      "members": 14000,
+      "date": "2026-05-28T12:54:40.648Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779963537551_fmw7yg",
+      "groupName": "Tuition Service Faridpur",
+      "members": 6300,
+      "date": "2026-05-28T12:54:28.573Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972732410_8tq2xk",
+      "groupName": "To Let Bhanga",
+      "members": 1400,
+      "date": "2026-05-28T12:52:26.593Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972709949_a9bbaz",
+      "groupName": "To Let Rajbari",
+      "members": 1400,
+      "date": "2026-05-28T12:52:04.196Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972687952_xzekoy",
+      "groupName": "TO-LET UTTARA ALL SECTOR",
+      "members": 1300,
+      "date": "2026-05-28T12:51:43.638Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972662562_xpajh0",
+      "groupName": "To Let Rajshahi - রাজশাহীতে বাসা ভাড়া",
+      "members": 3300,
+      "date": "2026-05-28T12:51:16.619Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972639654_3cqw5p",
+      "groupName": "To Let Chittagong (চট্টগ্রাম বাড়িভাড়া)",
+      "members": 2900,
+      "date": "2026-05-28T12:50:53.720Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972612596_6nyp0m",
+      "groupName": "To Let Dhaka",
+      "members": 1300,
+      "date": "2026-05-28T12:50:29.051Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972526345_gacot6",
+      "groupName": "To Let Faridpur",
+      "members": 39700,
+      "date": "2026-05-28T12:49:02.167Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972337823_yj9z8f",
+      "groupName": "Buy and Sell Faridpur",
+      "members": 4400,
+      "date": "2026-05-28T12:45:52.833Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972275512_yyknau",
+      "groupName": "Buy & Sell – Gulshan | Banani | Baridhara",
+      "members": 4000,
+      "date": "2026-05-28T12:44:52.869Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779972227221_jve9vw",
+      "groupName": "Food Bank – Gulshan | Banani | Baridhara",
+      "members": 2200,
+      "date": "2026-05-28T12:44:04.242Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779963657625_3mporf",
+      "groupName": "To Let Faridpur",
+      "members": 39700,
+      "date": "2026-05-28T12:38:20.286Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779963598124_213ygi",
+      "groupName": "Jobs in Faridpur",
+      "members": 14000,
+      "date": "2026-05-28T12:38:08.767Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779963537551_fmw7yg",
+      "groupName": "Tuition Service Faridpur",
+      "members": 6300,
+      "date": "2026-05-28T12:37:56.628Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779963052270_kw9su6",
+      "groupName": "Food Bank Faridpur",
+      "members": 113300,
+      "date": "2026-05-28T12:37:43.203Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779963657625_3mporf",
+      "groupName": "To Let Faridpur",
+      "members": 39700,
+      "date": "2026-05-28T11:41:32.494Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779963598124_213ygi",
+      "groupName": "Jobs in Faridpur",
+      "members": 14000,
+      "date": "2026-05-28T11:41:20.528Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779963537551_fmw7yg",
+      "groupName": "Tuition Service Faridpur",
+      "members": 6300,
+      "date": "2026-05-28T11:41:07.909Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779963052270_kw9su6",
+      "groupName": "Food Bank Faridpur",
+      "members": 113300,
+      "date": "2026-05-28T11:40:54.065Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779963657625_3mporf",
+      "groupName": "To Let Faridpur",
+      "members": 39700,
+      "date": "2026-05-28T10:24:28.862Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779963598124_213ygi",
+      "groupName": "Jobs in Faridpur",
+      "members": 14000,
+      "date": "2026-05-28T10:24:19.410Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779963537551_fmw7yg",
+      "groupName": "Tuition Service Faridpur",
+      "members": 6300,
+      "date": "2026-05-28T10:24:08.908Z",
+      "diff": 0
+    },
+    {
+      "groupId": "g_1779963052270_kw9su6",
+      "groupName": "Food Bank Faridpur",
+      "members": 113300,
+      "date": "2026-05-28T10:23:55.708Z",
+      "diff": 0
+    }
+  ]
+}
